@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Aleo, Source_Sans_3 } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HikesLink } from "@/components/hikes-link";
@@ -7,8 +7,8 @@ import { PreviewBanner } from "@/components/preview-banner";
 import "./globals.css";
 import "./transitions.css";
 
-const body = Barlow({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const head = Barlow_Condensed({ variable: "--font-head", subsets: ["latin"], weight: "800" });
+const body = Source_Sans_3({ variable: "--font-body", subsets: ["latin"] });
+const head = Aleo({ variable: "--font-head", subsets: ["latin"], weight: "800" });
 
 export const metadata: Metadata = {
   title: { default: "Early Boots", template: "%s | Early Boots" },

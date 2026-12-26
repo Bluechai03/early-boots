@@ -40,7 +40,7 @@ html {
 body {
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.5;
   overflow-x: clip;
 }
@@ -48,18 +48,18 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-head), sans-serif;
+  font-family: var(--font-head), serif;
   font-weight: 800;
-  line-height: 0.95;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(3.375rem, 5.6vw, 5.25rem);
+  font-size: clamp(2.4375rem, 4.5vw, 4.1875rem);
 }
 
 h2 {
-  font-size: clamp(3.25rem, 7.4vw, 6.5rem);
+  font-size: clamp(2.625rem, 5.9vw, 5.1875rem);
 }
 
 a {
@@ -144,7 +144,7 @@ a {
   padding-block: 3rem;
   background: var(--ink);
   color: #e9e2d3;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .site-footer > div {

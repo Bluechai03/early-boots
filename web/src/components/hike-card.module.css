@@ -52,7 +52,7 @@
 
 .name h3 {
   margin-top: 0.25rem;
-  font-size: clamp(2.375rem, 3.8vw, 3.25rem);
+  font-size: clamp(1.875rem, 3vw, 2.625rem);
 }
 
 .facts {
@@ -72,11 +72,11 @@
 
 .facts dt,
 .others {
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .facts dd {
-  font: 800 2rem / 1 var(--font-head);
+  font: 800 1.625rem / 1.1 var(--font-head);
 }
 
 .profile {
@@ -91,13 +91,13 @@
   display: flex;
   justify-content: space-between;
   padding-top: 0.75rem;
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 600;
 }
 
 .facts .others {
   padding-top: 0.125rem;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 400;
 }
 
