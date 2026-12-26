@@ -1,0 +1,16 @@
+.ridge {
+  display: block;
+  width: 100%;
+}
+
+.ridge polygon {
+  fill: var(--rock);
+}
+
+.ridge polyline {
+  fill: none;
+  stroke: var(--paint);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "singleType",
+  "collectionName": "homepages",
+  "info": { "singularName": "homepage", "pluralName": "homepages", "displayName": "Homepage" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "announcement": { "type": "string", "maxLength": 120 },
+    "headline": { "type": "string", "required": true, "maxLength": 80 },
+    "intro": { "type": "text", "required": true, "maxLength": 280 },
+    "firstHikeTitle": { "type": "string", "required": true, "maxLength": 60 },
+    "firstHikeText": { "type": "text", "required": true },
+    "seo": { "type": "component", "component": "shared.seo", "required": true }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_trip_elevation_points",
+  "info": { "displayName": "Height along the route", "icon": "chartCircle", "description": "The website draws the route profile and works out the distance from these" },
+  "options": {},
+  "attributes": {
+    "km": { "type": "decimal", "required": true, "min": 0 },
+    "metres": { "type": "integer", "required": true, "min": 0 }
+  }
+}

@@ -1,0 +1,22 @@
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.marks {
+  display: inline-flex;
+  gap: 0.1875rem;
+}
+
+.marks span {
+  width: 0.375rem;
+  height: 1rem;
+  border: 1.5px solid var(--paint-deep);
+  border-radius: 1px;
+}
+
+.marks span[data-on="true"] {
+  background: var(--paint-deep);
+}

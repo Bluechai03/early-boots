@@ -1,0 +1,22 @@
+{
+  "kind": "collectionType",
+  "collectionName": "trips",
+  "info": { "singularName": "trip", "pluralName": "trips", "displayName": "Trip", "description": "A route we guide, with all of its dates" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "title": { "type": "string", "required": true, "maxLength": 60 },
+    "slug": { "type": "uid", "targetField": "title", "required": true },
+    "level": { "type": "enumeration", "enum": ["Easy", "Moderate", "Hard"], "required": true },
+    "emirate": { "type": "enumeration", "enum": ["Ras Al Khaimah", "Fujairah", "Sharjah", "Dubai"], "required": true },
+    "summary": { "type": "string", "required": true, "maxLength": 140 },
+    "description": { "type": "text", "required": true },
+    "startTime": { "type": "time", "required": true },
+    "hours": { "type": "decimal", "required": true, "min": 0.5, "max": 14 },
+    "priceAed": { "type": "integer", "required": true, "min": 0 },
+    "meetingPoint": { "type": "string", "required": true, "maxLength": 140 },
+    "whatToBring": { "type": "text", "required": true },
+    "guide": { "type": "relation", "relation": "manyToOne", "target": "api::guide.guide", "inversedBy": "trips" },
+    "departures": { "type": "component", "component": "trip.departure", "repeatable": true },
+    "elevation": { "type": "component", "component": "trip.elevation-point", "repeatable": true, "required": true, "min": 2 }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_trip_departures",
+  "info": { "displayName": "Date", "icon": "calendar", "description": "Past dates disappear from the website by themselves" },
+  "options": {},
+  "attributes": {
+    "date": { "type": "date", "required": true },
+    "isFull": { "type": "boolean", "required": true, "default": false }
+  }
+}

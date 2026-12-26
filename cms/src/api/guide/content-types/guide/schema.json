@@ -1,0 +1,13 @@
+{
+  "kind": "collectionType",
+  "collectionName": "guides",
+  "info": { "singularName": "guide", "pluralName": "guides", "displayName": "Guide", "description": "Someone who leads hikes" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "name": { "type": "string", "required": true, "maxLength": 60 },
+    "slug": { "type": "uid", "targetField": "name", "required": true },
+    "bio": { "type": "text", "required": true, "maxLength": 280 },
+    "photo": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "trips": { "type": "relation", "relation": "oneToMany", "target": "api::trip.trip", "mappedBy": "guide" }
+  }
+}
