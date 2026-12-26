@@ -105,7 +105,8 @@ async function seed(strapi) {
     isEnabled: true,
   });
 
-  const envFile = path.resolve(__dirname, '../../web/.env.local');
+  // The browser checks set WEB_ENV_FILE, so they never touch your own web/.env.local.
+  const envFile = process.env.WEB_ENV_FILE ?? path.resolve(__dirname, '../../web/.env.local');
   fs.appendFileSync(envFile, `STRAPI_API_TOKEN=${token.accessKey}\n`);
 }
 
@@ -113,7 +114,7 @@ async function main() {
   const strapi = await createStrapi(await compileStrapi()).load();
   try {
     await seed(strapi);
-    console.log('Sample content added. The read-only token is in web/.env.local.');
+    console.log('Sample content added. The website now has its read-only token.');
   } finally {
     await strapi.destroy();
   }
