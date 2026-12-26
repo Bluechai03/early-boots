@@ -64,14 +64,31 @@ export type Trip = {
   stops: Stop[];
 };
 
+/** One part of the homepage. Editors choose which ones to show, and in what order. */
+export type Section = { id: number } & (
+  | { __component: "section.hikes"; title: string }
+  | { __component: "section.dates"; title: string; climbsTitle: string }
+  | { __component: "section.photos"; photos: Photo[] }
+  | { __component: "section.morning"; title: string; text: string | null; trip: { slug: string } | null }
+  | {
+      __component: "section.questions";
+      title: string;
+      text: string | null;
+      questions: { id: number; question: string; answer: string }[];
+      bringTitle: string | null;
+      bring: Item[];
+    }
+  | { __component: "section.guides"; title: string; photo: Photo | null }
+  | { __component: "section.text"; title: string; text: string }
+);
+
 export type Homepage = {
   announcement: string | null;
   headline: string;
   intro: string;
   photos: Photo[];
   facts: { id: number; value: string; label: string }[];
-  firstHikeTitle: string;
-  firstHikeText: string;
+  sections: Section[];
   seo: { title: string; description: string };
 };
 
@@ -123,6 +140,13 @@ const HOMEPAGE_PARTS = {
   "populate[seo]": "true",
   "populate[facts]": "true",
   "populate[photos][populate]": "image",
+  "populate[sections][on][section.hikes][populate]": "*",
+  "populate[sections][on][section.dates][populate]": "*",
+  "populate[sections][on][section.photos][populate][photos][populate]": "image",
+  "populate[sections][on][section.morning][populate][trip][fields][0]": "slug",
+  "populate[sections][on][section.questions][populate]": "*",
+  "populate[sections][on][section.guides][populate][photo][populate]": "image",
+  "populate[sections][on][section.text][populate]": "*",
 };
 
 /** The line is typed in as JSON, so a map with a broken one is left out instead of breaking the page. */

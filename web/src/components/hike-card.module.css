@@ -3,7 +3,7 @@
   display: grid;
   grid-template-rows: auto auto 1fr;
   height: 100%;
-  background: #fff;
+  background: var(--card);
   text-decoration: none;
   transition: box-shadow 0.16s ease-out;
 }
@@ -52,7 +52,7 @@
 
 .name h3 {
   margin-top: 0.25rem;
-  font-size: clamp(1.875rem, 3vw, 2.625rem);
+  font-size: clamp(1.75rem, 2vw, 2.125rem);
 }
 
 .facts {
@@ -124,5 +124,44 @@
 
   .card:hover .photo img {
     scale: 1.035;
+  }
+}
+
+/* Four cards in a row leave less room next to the round map. */
+@media (min-width: 80rem) {
+  .name p {
+    padding-right: 0;
+  }
+
+  .facts dd {
+    font-size: 1.375rem;
+    white-space: nowrap;
+  }
+}
+
+/* Shorter cards on a phone, so the next hike is already in view. */
+@media (max-width: 43.99rem) {
+  .photo {
+    height: 13.5rem;
+  }
+
+  .map {
+    top: 8.25rem;
+    width: 7rem;
+    height: 7rem;
+  }
+
+  .name p {
+    padding-right: 7.5rem;
+  }
+
+  .facts dd {
+    font-size: 1.375rem;
+    white-space: nowrap;
+  }
+
+  .profile {
+    height: 3rem;
+    margin-top: 0.5rem;
   }
 }

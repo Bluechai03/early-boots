@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_section_dates",
+  "info": { "displayName": "All dates", "icon": "calendar", "description": "A list of every date, and the climbs drawn next to each other" },
+  "options": {},
+  "attributes": {
+    "title": { "type": "string", "required": true, "maxLength": 60 },
+    "climbsTitle": { "type": "string", "required": true, "maxLength": 60 }
+  }
+}

@@ -5,7 +5,7 @@
 .prints figure {
   position: absolute;
   padding: 0.5rem 0.5rem 0;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   box-shadow: 0 10px 24px rgb(40 25 10 / 0.4);
 }

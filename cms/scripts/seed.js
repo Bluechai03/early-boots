@@ -115,8 +115,32 @@ const homepage = {
     { value: '6 am', label: 'is a normal start' },
     { value: 'Oct to Mar', label: 'is our season' },
   ],
-  firstHikeTitle: 'Your first hike',
-  firstHikeText: 'Choose an easy hike first, even if you’re fit, because the ground is rocky. Bring 3 litres of water. The group walks at the pace of the slowest person.',
+  sections: [
+    { __component: 'section.hikes', title: 'Next hikes' },
+    { __component: 'section.dates', title: 'All dates', climbsTitle: 'Compare the climbs' },
+    { __component: 'section.photos', photos: ['village', 'rafisah', 'gorge', 'terraces', 'jais', 'valley'] },
+    {
+      __component: 'section.morning',
+      title: 'One morning, hour by hour',
+      text: 'This is the Wadi Shawka Dam loop. The times are close, not exact.',
+      trip: 'wadi-shawka-dam-loop',
+    },
+    {
+      __component: 'section.questions',
+      title: 'Your first hike',
+      text: 'Choose an easy hike first, even if you’re fit, because the ground is rocky. The group walks at the pace of the slowest person.',
+      questions: [
+        { question: 'I have never hiked. Can I come?', answer: 'Yes. Choose an easy hike. The guide stays with the group the whole way.' },
+        { question: 'How do I get to the start?', answer: 'You drive to the meeting point. It is on the page of every hike.' },
+        { question: 'Is there water on the way?', answer: 'No. Bring 3 litres for each person.' },
+        { question: 'What happens if it rains?', answer: 'We cancel the hike if heavy rain is expected, because a wadi can flood.' },
+        { question: 'How big is the group?', answer: 'Fewer than 12 people.' },
+      ],
+      bringTitle: 'What to bring',
+      bring: usualThings,
+    },
+    { __component: 'section.guides', title: 'Your guides', photo: 'people' },
+  ],
   seo: { title: 'Early Boots: small guided hikes in the UAE', description: 'Small guided hikes in the Hajar Mountains for beginners and regular hikers. See the next dates, the level of each route and who is guiding.' },
 };
 
@@ -152,10 +176,11 @@ async function seed(strapi) {
     return { image: images[name], caption, credit, creditUrl };
   };
 
+  const tripIds = {};
   for (const { guide, weeks, ...trip } of trips) {
     const slug = slugify(trip.title);
     const { elevation, line } = routes[slug];
-    await strapi.documents('api::trip.trip').create({
+    const doc = await strapi.documents('api::trip.trip').create({
       data: {
         ...trip,
         slug,
@@ -168,9 +193,16 @@ async function seed(strapi) {
       },
       status: 'published',
     });
+    tripIds[slug] = doc.documentId;
   }
+  const sections = homepage.sections.map((section) => ({
+    ...section,
+    ...(section.photos && { photos: section.photos.map(photo) }),
+    ...(section.photo && { photo: photo(section.photo) }),
+    ...(section.trip && { trip: tripIds[section.trip] }),
+  }));
   await strapi.documents('api::homepage.homepage').create({
-    data: { ...homepage, photos: homepage.photos.map(photo) },
+    data: { ...homepage, photos: homepage.photos.map(photo), sections },
     status: 'published',
   });
 

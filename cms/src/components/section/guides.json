@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_section_guides",
+  "info": { "displayName": "Guides", "icon": "user", "description": "Every guide and the hikes they lead" },
+  "options": {},
+  "attributes": {
+    "title": { "type": "string", "required": true, "maxLength": 60 },
+    "photo": { "type": "component", "component": "shared.photo" }
+  }
+}

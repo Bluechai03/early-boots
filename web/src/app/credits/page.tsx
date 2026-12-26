@@ -6,7 +6,11 @@ export const metadata: Metadata = { title: "Photo and map credits" };
 
 export default async function Credits() {
   const [homepage, trips] = await Promise.all([getHomepage(), getTrips()]);
-  const photos = [...trips.flatMap(({ photo, photos }) => (photo ? [photo, ...photos] : photos)), ...homepage.photos];
+  const sectionPhotos = homepage.sections.flatMap((section) => {
+    if (section.__component === "section.photos") return section.photos;
+    return section.__component === "section.guides" && section.photo ? [section.photo] : [];
+  });
+  const photos = [...trips.flatMap(({ photo, photos }) => (photo ? [photo, ...photos] : photos)), ...homepage.photos, ...sectionPhotos];
   // The same photo can be used in more than one place.
   const credited = new Map(photos.filter(({ credit }) => credit).map((photo) => [photo.credit, photo]));
 

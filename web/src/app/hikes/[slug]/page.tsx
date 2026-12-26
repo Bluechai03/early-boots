@@ -6,6 +6,7 @@ import { HikeCard } from "@/components/hike-card";
 import { PackingList } from "@/components/packing-list";
 import { HERO_SIZES, Picture } from "@/components/picture";
 import { Prints } from "@/components/prints";
+import { Terrain } from "@/components/terrain";
 import { Walk } from "@/components/walk";
 import { clock, kilometres, longDate, metres, nextDate, place, routeFacts } from "@/lib/format";
 import { getPublishedSlugs, getTrip, getTrips } from "@/lib/strapi";
@@ -72,6 +73,12 @@ async function Hike({ params }: Pick<Props, "params">) {
           <li>
             <strong>{trip.hours} h</strong> time
           </li>
+          <li>
+            <strong>{clock(trip.startTime)}</strong> start
+          </li>
+          <li>
+            <strong>AED {trip.priceAed}</strong> for each person
+          </li>
         </ul>
       </section>
 
@@ -79,13 +86,27 @@ async function Hike({ params }: Pick<Props, "params">) {
         <div>
           <p className={styles.summary}>{trip.summary}</p>
           <p className={styles.description}>{trip.description}</p>
+          <aside id="dates" className={styles.dates} aria-labelledby="dates-title">
+            <h2 id="dates-title">Dates</h2>
+            {trip.departures.length === 0 && <p>There are no dates yet. We add new ones every month.</p>}
+            <ul>
+              {trip.departures.map(({ id, date, isFull }) => (
+                <li key={id} data-full={isFull}>
+                  <span>{longDate(date)}</span>
+                  <span>{isFull ? "Full" : "Space left"}</span>
+                </li>
+              ))}
+            </ul>
+            <p>This is a demo, so you can’t book here.</p>
+          </aside>
         </div>
         {trip.photos.length > 0 && (
           <Prints photos={trip.photos} className={styles.prints} sizes="(min-width: 60rem) 26rem, 64vw" />
         )}
       </section>
 
-      <section className="section teal">
+      <section className="section teal terrain">
+        <Terrain image={trip.map?.image} />
         <div className="wrap">
           <h2>The route</h2>
           <Walk title={trip.title} map={trip.map} elevation={trip.elevation} stops={trip.stops} />
@@ -93,19 +114,6 @@ async function Hike({ params }: Pick<Props, "params">) {
       </section>
 
       <div className={`${styles.plan} section wrap`}>
-        <aside id="dates" className={styles.dates} aria-labelledby="dates-title">
-          <h2 id="dates-title">Dates</h2>
-          {trip.departures.length === 0 && <p>There are no dates yet. We add new ones every month.</p>}
-          <ul>
-            {trip.departures.map(({ id, date, isFull }) => (
-              <li key={id} data-full={isFull}>
-                <span>{longDate(date)}</span>
-                <span>{isFull ? "Full" : "Space left"}</span>
-              </li>
-            ))}
-          </ul>
-          <p>This is a demo, so you can’t book here.</p>
-        </aside>
         <section>
           <h2>Meet and bring</h2>
           <p>
@@ -115,19 +123,14 @@ async function Hike({ params }: Pick<Props, "params">) {
           </p>
           <PackingList items={trip.whatToBring} />
         </section>
-      </div>
-
-      {trip.guide && (
-        <section className="section sun">
-          <div className={`${styles.guide} wrap`}>
+        {trip.guide && (
+          <section className={styles.guide}>
             <h2>Your guide</h2>
-            <div>
-              <h3>{trip.guide.name}</h3>
-              <p>{trip.guide.bio}</p>
-            </div>
-          </div>
-        </section>
-      )}
+            <h3>{trip.guide.name}</h3>
+            <p>{trip.guide.bio}</p>
+          </section>
+        )}
+      </div>
 
       {others.length > 0 && (
         <section className="section wrap">

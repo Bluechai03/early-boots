@@ -1,0 +1,10 @@
+{
+  "collectionName": "components_section_mornings",
+  "info": { "displayName": "One morning", "icon": "clock", "description": "The stops of one hike with the time the group gets there" },
+  "options": {},
+  "attributes": {
+    "title": { "type": "string", "required": true, "maxLength": 60 },
+    "text": { "type": "string", "maxLength": 160 },
+    "trip": { "type": "relation", "relation": "oneToOne", "target": "api::trip.trip" }
+  }
+}

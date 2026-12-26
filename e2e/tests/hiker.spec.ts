@@ -13,7 +13,7 @@ test("past dates are hidden and full dates are marked", async ({ page, publishTr
 
   await expect(async () => {
     await page.goto("/");
-    const card = page.getByRole("link", { name: trip.title });
+    const card = page.locator("#hikes").getByRole("link", { name: trip.title });
     await expect(card).toHaveCount(1, { timeout: 1000 });
     // The card skips the full date and shows the next one with space.
     await expect(card).toContainText(asShown(open));
@@ -52,7 +52,7 @@ test("a level with no dates says so", async ({ page, strapi }) => {
   }
   await expect(async () => {
     await page.goto("/");
-    await expect(page.getByRole("link", { name: onlyHardTrip.title })).not.toHaveCount(0, { timeout: 1000 });
+    await expect(page.locator("#hikes").getByRole("link", { name: onlyHardTrip.title })).not.toHaveCount(0, { timeout: 1000 });
   }).toPass();
 });
 
@@ -86,9 +86,10 @@ for (const motion of ["no-preference", "reduce"] as const) {
     await page.goto("/hikes/hatta-ridge-loop");
     await page.goto("/");
     const card = page.locator("#hikes").getByRole("link", { name: "Hatta ridge loop" });
-    await page.waitForLoadState("networkidle");
     // Only photos that are on the screen move.
     await card.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    // Next.js fetches a hike page when its card comes on the screen. Let that finish, as it would for a person.
+    await page.waitForLoadState("networkidle");
     await card.click();
     await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeInViewport();
     await expect.poll(moved).toEqual(motion === "reduce" ? [] : [photo]);
@@ -137,6 +138,20 @@ test("a hike without photos, a map or stops still has a full page", async ({ pag
   await expect(page.getByRole("img", { name: /^Map of/ })).toHaveCount(0);
 });
 
+test("a hiker opens an answer, and every date leads to its hike", async ({ page }) => {
+  await page.goto("/");
+  const answer = page.getByText("We cancel the hike if heavy rain is expected");
+  await expect(answer).toBeHidden();
+  await page.getByText("What happens if it rains?").focus();
+  await page.keyboard.press("Enter");
+  await expect(answer).toBeVisible();
+
+  const dates = page.getByRole("region", { name: "All dates" }).getByRole("link");
+  await expect(dates.filter({ hasText: "Full" }).first()).toBeVisible();
+  await dates.filter({ hasText: "Hidden Oasis loop" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Hidden Oasis loop" })).toBeInViewport();
+});
+
 test("every photo is credited", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Photo and map credits" }).click();
@@ -172,4 +187,32 @@ test("preview and refresh need the right secret", async ({ request }) => {
   const secret = process.env.PREVIEW_SECRET!;
   const elsewhere = await request.get("/api/preview", { ...noRedirect, params: { secret, path: "//example.com" } });
   expect(elsewhere.status()).toBe(400);
+});
+
+test("the homepage shows the sections in the order chosen in Strapi", async ({ page, changeSections }) => {
+  const headings = page.getByRole("main").getByRole("heading", { level: 2 });
+  await page.goto("/");
+  await expect(headings).toHaveText([
+    "Next hikes",
+    "All dates",
+    "Compare the climbs",
+    "One morning, hour by hour",
+    "Your first hike",
+    "What to bring",
+    "Your guides",
+  ]);
+
+  const text = (title: string) => ({ __component: "section.text", title, text: "First line.\n\nSecond line." });
+  await changeSections((sections) => [
+    text("Text one"),
+    text("Text two"),
+    ...sections.filter(({ __component }) => __component === "section.hikes"),
+  ]);
+  await expect(async () => {
+    await page.goto("/");
+    await expect(headings).toHaveText(["Text one", "Text two", "Next hikes"], { timeout: 1000 });
+  }).toPass();
+  // The headline can't be moved, and the top only links to sections that are there.
+  await expect(page.getByRole("main").getByRole("heading").first()).toHaveText("Small guided hikes in the UAE mountains");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Hikes"]);
 });

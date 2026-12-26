@@ -54,8 +54,7 @@ const contentTypes: Partial<Record<UID.ContentType, Settings>> = {
       intro: 'Introduction',
       photos: ['Photos at the top', 'A phone shows only the first 2.'],
       facts: ['Short facts', 'Shown under the photos at the top.'],
-      firstHikeTitle: 'Title for people on their first hike',
-      firstHikeText: 'Text for people on their first hike',
+      sections: ['Sections', 'Everything below the short facts. Add, remove or drag them into another order.'],
       seo: 'Search and sharing',
     },
   },
@@ -86,6 +85,50 @@ const components: Partial<Record<UID.Component, Settings>> = {
       image: 'Map picture',
       line: ['Route on the map', 'A list of points made outside Strapi. Ask a developer before you change it.'],
     },
+  },
+  'section.hikes': {
+    row: 'title',
+    fields: { title: ['Title', 'The website shows this section once, even if you add it twice.'] },
+  },
+  'section.dates': {
+    row: 'title',
+    fields: { title: 'Title of the list of dates', climbsTitle: 'Title of the drawings of the climbs' },
+  },
+  'section.photos': {
+    fields: { photos: ['Photos', 'About 6 fill a wide screen. On a phone people swipe through them.'] },
+  },
+  'section.morning': {
+    row: 'title',
+    fields: {
+      title: 'Title',
+      text: 'Short text',
+      trip: ['Hike', 'Choose a hike with stops. The times come from its start time and length.'],
+    },
+  },
+  'section.questions': {
+    row: 'title',
+    fields: {
+      title: 'Title',
+      text: 'Short text',
+      questions: 'Questions',
+      bringTitle: 'Title of the packing list',
+      bring: ['What to bring', 'Leave it empty to show only the questions.'],
+    },
+  },
+  'section.question': {
+    row: 'question',
+    fields: { question: 'Question', answer: ['Answer', 'Leave an empty line to start a new paragraph.'] },
+  },
+  'section.guides': {
+    row: 'title',
+    fields: {
+      title: ['Title', 'The website shows this section once, even if you add it twice.'],
+      photo: ['Photo', 'A photo of a group on a hike.'],
+    },
+  },
+  'section.text': {
+    row: 'title',
+    fields: { title: 'Title', text: ['Text', 'Leave an empty line to start a new paragraph.'] },
   },
   'shared.photo': {
     row: 'caption',
