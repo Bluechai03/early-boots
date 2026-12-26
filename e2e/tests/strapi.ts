@@ -76,6 +76,31 @@ class Strapi {
     expect(response.ok(), await response.text()).toBe(true);
   }
 
+  /** The name Strapi shows for every field of our own content, next to its name in the code. */
+  async fieldNames() {
+    const names: { code: string; shown: string }[] = [];
+    for (const kind of ["content-types", "components"]) {
+      const url = `${process.env.STRAPI_URL}/content-manager/${kind}`;
+      const models: { uid: string }[] = (await this.read(url)).filter(
+        ({ uid }: { uid: string }) => kind === "components" || uid.startsWith("api::"),
+      );
+      for (const { uid } of models) {
+        const configuration = await this.read(`${url}/${uid}/configuration`);
+        const { layouts, metadatas } = kind === "components" ? configuration.component : configuration.contentType;
+        for (const { name } of layouts.edit.flat()) {
+          names.push({ code: `${uid} ${name}`, shown: `${uid} ${metadatas[name].edit.label}` });
+        }
+      }
+    }
+    return names;
+  }
+
+  private async read(url: string) {
+    const response = await this.request.get(url, { headers: this.headers });
+    expect(response.ok(), await response.text()).toBe(true);
+    return (await response.json()).data;
+  }
+
   async remove({ documentId }: Trip) {
     await this.request.delete(`${TRIPS}/${documentId}`, { headers: this.headers });
   }

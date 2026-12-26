@@ -15,7 +15,7 @@ test("a draft stays off the website until it is published", async ({ page, conte
   await page.goto(editor);
   // Strapi shows a short tour the first time.
   await page.addLocatorHandler(page.getByRole("button", { name: "Skip" }), (skip) => skip.click());
-  await page.locator('input[name="priceAed"]').fill("175");
+  await page.getByRole("textbox", { name: "Price in AED" }).fill("175");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved document")).toBeVisible();
   // Make the website fetch everything again, so an old saved copy can't hide a leaked draft.
@@ -51,4 +51,37 @@ test("an unpublished trip leaves the website", async ({ page, publishTrip, strap
   }).toPass();
   await page.goto(`/hikes/${trip.slug}`);
   await expect(page.getByRole("heading", { name: "We can’t find that page" })).toBeVisible();
+});
+
+test("the editor uses plain names, and closed rows say what is in them", async ({ page, publishTrip }) => {
+  const date = daysFromNow(9);
+  const trip = await publishTrip({ title: "Names check", departures: [{ date }] });
+  const manager = `${process.env.STRAPI_URL}/admin/content-manager`;
+  await page.addLocatorHandler(page.getByRole("button", { name: "Skip" }), (skip) => skip.click());
+
+  await page.goto(`${manager}/collection-types/api::trip.trip/${trip.documentId}`);
+  await expect(page.getByLabel("Name of the hike")).toHaveValue(trip.title);
+  await expect(page.getByLabel("Price in AED")).toBeVisible();
+  await expect(page.getByText("The time people meet, in UAE time.")).toBeVisible();
+  await expect(page.getByText("If you change it, old links stop working.")).toBeVisible();
+  await expect(page.getByText("A date leaves the website by itself on the day of the hike.")).toBeVisible();
+  await expect(page.getByText("Add points from the start to the end.")).toBeVisible();
+
+  await expect(page.getByRole("button", { name: date, exact: true })).toBeVisible();
+  for (const km of ["0", "2", "4"]) {
+    await expect(page.getByRole("button", { name: km, exact: true })).toBeVisible();
+  }
+  await page.getByRole("button", { name: date, exact: true }).click();
+  await expect(page.getByText("This date is full")).toBeVisible();
+
+  await page.goto(`${manager}/single-types/api::homepage.homepage`);
+  await expect(page.getByLabel("Headline")).toBeVisible();
+  await expect(page.getByText("Title for people on their first hike")).toBeVisible();
+});
+
+test("every field has a plain name", async ({ strapi }) => {
+  const names = await strapi.fieldNames();
+  expect(names.length).toBeGreaterThan(0);
+  // Without a name in editor-settings.ts, Strapi shows the code name.
+  expect(names.filter(({ code, shown }) => code === shown)).toEqual([]);
 });
