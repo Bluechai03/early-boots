@@ -1,0 +1,10 @@
+{
+  "collectionName": "components_trip_stops",
+  "info": { "displayName": "Stop", "icon": "walk", "description": "Something worth knowing at one point along the route" },
+  "options": {},
+  "attributes": {
+    "km": { "type": "decimal", "required": true, "min": 0 },
+    "title": { "type": "string", "required": true, "maxLength": 40 },
+    "text": { "type": "string", "required": true, "maxLength": 120 }
+  }
+}

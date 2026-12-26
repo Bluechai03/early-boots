@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_trip_maps",
+  "info": { "displayName": "Map", "icon": "pinMap", "description": "A map picture and the route drawn on it" },
+  "options": {},
+  "attributes": {
+    "image": { "type": "media", "multiple": false, "required": true, "allowedTypes": ["images"] },
+    "line": { "type": "json", "required": true }
+  }
+}

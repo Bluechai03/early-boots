@@ -1,0 +1,30 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.875rem 1.25rem;
+  margin-top: 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.list svg {
+  display: block;
+  width: 100%;
+  max-width: 9.375rem;
+}
+
+.list strong {
+  display: block;
+  margin-top: 0.625rem;
+  font-size: 1.25rem;
+}
+
+.list span {
+  font-size: 1rem;
+}
+
+@media (min-width: 44rem) {
+  .list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

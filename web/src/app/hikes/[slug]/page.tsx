@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Level } from "@/components/level";
-import { Ridge } from "@/components/ridge";
-import { clock, longDate, routeFacts } from "@/lib/format";
-import { getPublishedSlugs, getTrip } from "@/lib/strapi";
+import { DateBar } from "@/components/date-bar";
+import { HikeCard } from "@/components/hike-card";
+import { PackingList } from "@/components/packing-list";
+import { Picture } from "@/components/picture";
+import { Prints } from "@/components/prints";
+import { Walk } from "@/components/walk";
+import { clock, kilometres, longDate, metres, nextDate, place, routeFacts } from "@/lib/format";
+import { getPublishedSlugs, getTrip, getTrips } from "@/lib/strapi";
 import styles from "./page.module.css";
 
 type Props = PageProps<"/hikes/[slug]">;
@@ -22,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function HikePage({ params }: Props) {
   return (
     <main>
-      <Suspense fallback={<p className="wrap">Loading the hike…</p>}>
+      <Suspense fallback={<p className="wrap page">Loading the hike…</p>}>
         <Hike params={params} />
       </Suspense>
     </main>
@@ -30,83 +33,120 @@ export default function HikePage({ params }: Props) {
 }
 
 async function Hike({ params }: Pick<Props, "params">) {
-  const trip = await getTrip((await params).slug);
+  const { slug } = await params;
+  const [trip, allTrips] = await Promise.all([getTrip(slug), getTrips()]);
   if (!trip) notFound();
-  const { km, highest, climb } = routeFacts(trip.elevation);
+  const { km, highest } = routeFacts(trip.elevation);
+  const next = nextDate(trip);
+  const others = allTrips.filter((other) => other.slug !== slug && other.departures.length > 0).slice(0, 3);
 
   return (
-    <article>
+    <article data-level={trip.level}>
       <header className={styles.header}>
+        <div className={styles.photo}>{trip.photo && <Picture image={trip.photo.image} sizes="100vw" first />}</div>
         <div className="wrap">
-          <Link href="/#hikes">All hikes</Link>
-          <h1>{trip.title}</h1>
-          <p className={styles.summary}>{trip.summary}</p>
-        </div>
-        <Ridge
-          elevation={trip.elevation}
-          className={styles.ridge}
-          label={`Height along the route. It starts at ${trip.elevation[0].metres} metres and reaches ${highest} metres.`}
-        />
-        <div className={styles.scale}>
-          <p className="wrap">
-            <span>Start</span>
-            <span>Highest point {highest} m</span>
-            <span>{km} km</span>
-          </p>
+          <div className={styles.title}>
+            <p>{place(trip)}</p>
+            <h1>{trip.title}</h1>
+            <p>
+              {next && `${longDate(next.date)}, ${clock(trip.startTime)}. `}
+              <span>{next?.isFull ? "Full" : `AED ${trip.priceAed}`}</span>
+            </p>
+          </div>
         </div>
       </header>
 
-      <div className={`${styles.body} wrap`}>
-        <div className={styles.story}>
-          <p>{trip.description}</p>
-          <section>
-            <h2>What to bring</h2>
-            <p>{trip.whatToBring}</p>
-          </section>
-          <section>
-            <h2>Where we meet</h2>
-            <p>{trip.meetingPoint}</p>
-          </section>
-          {trip.guide && (
-            <section>
-              <h2>Your guide, {trip.guide.name}</h2>
-              <p>{trip.guide.bio}</p>
-            </section>
-          )}
-        </div>
+      <section className={styles.facts} aria-label="In short">
+        <ul className="wrap">
+          <li>
+            <strong>{trip.level}</strong> level
+          </li>
+          <li>
+            <strong>{kilometres(km)}</strong> distance
+          </li>
+          <li>
+            <strong>{metres(highest)}</strong> highest point
+          </li>
+          <li>
+            <strong>{trip.hours} h</strong> time
+          </li>
+        </ul>
+      </section>
 
-        <aside className={styles.side} aria-label="Dates and facts">
-          <h2>Dates</h2>
+      <section className={`${styles.about} section wrap`} aria-label="About this hike">
+        <div>
+          <p className={styles.summary}>{trip.summary}</p>
+          <p className={styles.description}>{trip.description}</p>
+        </div>
+        {trip.photos.length > 0 && (
+          <Prints photos={trip.photos} className={styles.prints} sizes="(min-width: 60rem) 26rem, 64vw" />
+        )}
+      </section>
+
+      <section className="section teal">
+        <div className="wrap">
+          <h2>The route</h2>
+          <Walk title={trip.title} map={trip.map} elevation={trip.elevation} stops={trip.stops} />
+        </div>
+      </section>
+
+      <div className={`${styles.plan} section wrap`}>
+        <aside id="dates" className={styles.dates} aria-labelledby="dates-title">
+          <h2 id="dates-title">Dates</h2>
           {trip.departures.length === 0 && <p>There are no dates yet. We add new ones every month.</p>}
-          <ul className={styles.dates}>
+          <ul>
             {trip.departures.map(({ id, date, isFull }) => (
-              <li key={id}>
+              <li key={id} data-full={isFull}>
                 <span>{longDate(date)}</span>
-                <strong>{isFull ? "Full" : "Space left"}</strong>
+                <span>{isFull ? "Full" : "Space left"}</span>
               </li>
             ))}
           </ul>
-          <dl className={styles.facts}>
-            <Fact label="Level">
-              <Level level={trip.level} />
-            </Fact>
-            <Fact label="Start">{clock(trip.startTime)}</Fact>
-            <Fact label="Time">About {trip.hours} hours</Fact>
-            <Fact label="Climb">{climb} m</Fact>
-            <Fact label="Emirate">{trip.emirate}</Fact>
-            <Fact label="Price">AED {trip.priceAed}</Fact>
-          </dl>
+          <p>This is a demo, so you can’t book here.</p>
         </aside>
+        <section>
+          <h2>Meet and bring</h2>
+          <p>
+            Meeting time: {clock(trip.startTime)}
+            <br />
+            Meeting point: {trip.meetingPoint}
+          </p>
+          <PackingList items={trip.whatToBring} />
+        </section>
       </div>
-    </article>
-  );
-}
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
+      {trip.guide && (
+        <section className="section sun">
+          <div className={`${styles.guide} wrap`}>
+            <h2>Your guide</h2>
+            <div>
+              <h3>{trip.guide.name}</h3>
+              <p>{trip.guide.bio}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section className="section wrap">
+          <h2>Other hikes</h2>
+          <ul className={styles.others}>
+            {others.map((other) => (
+              <li key={other.documentId}>
+                <HikeCard trip={other} sizes="(min-width: 60rem) 33vw, 100vw" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {next && (
+        <DateBar
+          date={longDate(next.date)}
+          price={next.isFull ? "Full" : `AED ${trip.priceAed}`}
+          datesId="dates"
+        />
+      )}
+    </article>
   );
 }

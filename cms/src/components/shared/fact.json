@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_shared_facts",
+  "info": { "displayName": "Short fact", "icon": "information", "description": "A few big words and a small line under them" },
+  "options": {},
+  "attributes": {
+    "value": { "type": "string", "required": true, "maxLength": 14 },
+    "label": { "type": "string", "required": true, "maxLength": 40 }
+  }
+}

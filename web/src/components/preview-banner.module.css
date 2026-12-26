@@ -1,22 +1,18 @@
 .banner {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.5rem 1.25rem;
   padding: 0.5rem 1rem;
-  background: var(--paint);
-  color: var(--rock);
+  background: var(--red);
+  color: #fff;
 }
 
 .banner button {
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 2px solid currentColor;
-  border-radius: 0.25rem;
   background: none;
   color: inherit;
   font: inherit;

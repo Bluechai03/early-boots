@@ -8,13 +8,14 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 run="$root/e2e/.run"
 rm -rf "$run"
-mkdir -p "$run"
+mkdir -p "$run/public/uploads"
 
 secret() { node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"; }
 
 export STRAPI_TELEMETRY_DISABLED=true NEXT_TELEMETRY_DISABLED=1
 # Strapi reads the database path from its own folder.
 export HOST=127.0.0.1 DATABASE_CLIENT=sqlite DATABASE_FILENAME=../e2e/.run/content.db
+export PUBLIC_DIR="$run/public"
 export STRAPI_PORT=1338 WEB_PORT=3001
 export STRAPI_URL="http://localhost:$STRAPI_PORT" CLIENT_URL="http://localhost:$WEB_PORT"
 export WEB_ENV_FILE="$run/web.env"
