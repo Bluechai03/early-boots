@@ -21,6 +21,9 @@
   position: relative;
   height: 20rem;
   overflow: hidden;
+}
+
+.photo:empty {
   background: var(--teal);
 }
 

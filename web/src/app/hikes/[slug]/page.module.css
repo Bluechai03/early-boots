@@ -6,6 +6,9 @@
 .photo {
   position: absolute;
   inset: 0 0 3.75rem;
+}
+
+.photo:empty {
   background: var(--teal);
 }
 
@@ -25,6 +28,10 @@
 .title p {
   font-size: 1.1875rem;
   font-weight: 600;
+}
+
+.title span {
+  white-space: nowrap;
 }
 
 .facts {

@@ -8,7 +8,7 @@ test("a draft stays off the website until it is published", async ({ page, conte
   const visitor = await (await context.browser()!.newContext()).newPage();
   const livePrice = async () => {
     await visitor.goto(`${process.env.CLIENT_URL}/hikes/${trip.slug}`);
-    return visitor.getByText(/^AED \d+$/).textContent();
+    return visitor.locator("article header").getByText(/^AED \d+$/).textContent();
   };
   expect(await livePrice()).toBe("AED 100");
 
@@ -28,7 +28,7 @@ test("a draft stays off the website until it is published", async ({ page, conte
   await page.getByRole("link", { name: "Open preview" }).click();
   const preview = page.frameLocator("iframe");
   await expect(preview.getByText("You’re previewing unpublished changes.")).toBeVisible();
-  await expect(preview.getByText("AED 175")).toBeVisible();
+  await expect(preview.locator("article header").getByText("AED 175")).toBeVisible();
 
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Published document")).toBeVisible();

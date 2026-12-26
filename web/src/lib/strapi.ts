@@ -17,6 +17,8 @@ export type StrapiImage = {
   height: number;
   alternativeText: string | null;
   focalPoint: { x: number; y: number } | null;
+  /** Strapi leaves these out for very small pictures. */
+  formats: { thumbnail?: { url: string } } | null;
 };
 
 export type Photo = {

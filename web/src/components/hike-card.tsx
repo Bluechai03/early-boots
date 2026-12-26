@@ -1,12 +1,25 @@
+"use client";
+
+import { getImageProps } from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
+import { preload } from "react-dom";
 import { clock, kilometres, longDate, metres, nextDate, routeFacts } from "@/lib/format";
 import { bounds, linePoints } from "@/lib/route";
 import type { RouteMap, Trip } from "@/lib/strapi";
 import { MapPicture } from "./map-picture";
-import { Picture } from "./picture";
+import { HERO_SIZES, Picture } from "./picture";
 import { Profile } from "./profile";
 import { RouteLine } from "./route-line";
 import styles from "./hike-card.module.css";
+
+/** Starts loading the hike page's large photo as soon as someone is about to open it. */
+function loadLargePhoto({ photo }: Trip) {
+  if (!photo) return;
+  const { props } = getImageProps({ src: photo.image.url, alt: "", fill: true, sizes: HERO_SIZES });
+  preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "high" });
+  if (photo.image.formats?.thumbnail) preload(photo.image.formats.thumbnail.url, { as: "image" });
+}
 
 export function HikeCard({ trip, sizes }: { trip: Trip; sizes: string }) {
   const { km, highest } = routeFacts(trip.elevation);
@@ -15,8 +28,17 @@ export function HikeCard({ trip, sizes }: { trip: Trip; sizes: string }) {
 
   return (
     // The full prefetch lets the hike page appear at once.
-    <Link href={`/hikes/${trip.slug}`} prefetch className={styles.card} data-level={trip.level}>
-      <div className={styles.photo}>{trip.photo && <Picture image={trip.photo.image} sizes={sizes} />}</div>
+    <Link
+      href={`/hikes/${trip.slug}`}
+      prefetch
+      className={styles.card}
+      data-level={trip.level}
+      onPointerEnter={() => loadLargePhoto(trip)}
+      onFocus={() => loadLargePhoto(trip)}
+    >
+      <ViewTransition name={`photo-${trip.slug}`} share="photo" default="none">
+        <div className={styles.photo}>{trip.photo && <Picture image={trip.photo.image} sizes={sizes} />}</div>
+      </ViewTransition>
       {trip.map && <MiniMap map={trip.map} />}
       <div className={styles.name}>
         <p>{next && longDate(next.date)}</p>

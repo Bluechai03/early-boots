@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { DateBar } from "@/components/date-bar";
 import { HikeCard } from "@/components/hike-card";
 import { PackingList } from "@/components/packing-list";
-import { Picture } from "@/components/picture";
+import { HERO_SIZES, Picture } from "@/components/picture";
 import { Prints } from "@/components/prints";
 import { Walk } from "@/components/walk";
 import { clock, kilometres, longDate, metres, nextDate, place, routeFacts } from "@/lib/format";
@@ -43,9 +43,11 @@ async function Hike({ params }: Pick<Props, "params">) {
   return (
     <article data-level={trip.level}>
       <header className={styles.header}>
-        <div className={styles.photo}>{trip.photo && <Picture image={trip.photo.image} sizes="100vw" first />}</div>
+        <ViewTransition name={`photo-${slug}`} share="photo" default="none">
+          <div className={styles.photo}>{trip.photo && <Picture image={trip.photo.image} sizes={HERO_SIZES} first />}</div>
+        </ViewTransition>
         <div className="wrap">
-          <div className={styles.title}>
+          <div className={styles.title} style={{ viewTransitionName: "hike-title" }}>
             <p>{place(trip)}</p>
             <h1>{trip.title}</h1>
             <p>

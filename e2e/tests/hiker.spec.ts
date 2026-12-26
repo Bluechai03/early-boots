@@ -56,6 +56,58 @@ test("a level with no dates says so", async ({ page, strapi }) => {
   }).toPass();
 });
 
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`opening a hike and going back returns to its card (motion: ${motion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    // Note which photos move each time the page changes.
+    await page.addInitScript(() => {
+      const moved: string[] = [];
+      Object.assign(window, { moved });
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (update) => {
+        const transition = start(update);
+        transition.ready.then(
+          () => {
+            for (const { effect } of document.getAnimations()) {
+              const name = (effect as KeyframeEffect).pseudoElement?.match(/group\((photo-.+)\)/)?.[1];
+              if (name) moved.push(name);
+            }
+          },
+          (reason) => moved.push(String(reason)),
+        );
+        return transition;
+      };
+    });
+    const moved = () => page.evaluate(() => (window as unknown as { moved: string[] }).moved);
+    const photo = "photo-hatta-ridge-loop";
+
+    // Right after a publish, Next.js has to make the hike page again. The first person to open it
+    // gets the page without the moving photo, so this visit is that first person.
+    await page.goto("/hikes/hatta-ridge-loop");
+    await page.goto("/");
+    const card = page.locator("#hikes").getByRole("link", { name: "Hatta ridge loop" });
+    await page.waitForLoadState("networkidle");
+    // Only photos that are on the screen move.
+    await card.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    await card.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeInViewport();
+    await expect.poll(moved).toEqual(motion === "reduce" ? [] : [photo]);
+
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Hikes" }).click();
+    await expect(page).toHaveURL(/\/#hatta-ridge-loop$/);
+    await expect(card).toBeInViewport({ ratio: 0.5 });
+    await expect.poll(moved).toEqual(motion === "reduce" ? [] : [photo, photo]);
+  });
+}
+
+test("the site works in a browser without page transitions", async ({ page }) => {
+  await page.addInitScript(() => Object.assign(document, { startViewTransition: undefined }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Moderate" }).click();
+  await page.locator("#hikes").getByRole("link", { name: "Hatta ridge loop" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeInViewport();
+});
+
 test("the chart and the stops move along the same route", async ({ page }) => {
   await page.goto("/hikes/wadi-shawka-dam-loop");
   const slider = page.getByRole("slider", { name: "Move along the route" });
@@ -63,7 +115,7 @@ test("the chart and the stops move along the same route", async ({ page }) => {
 
   await slider.fill("0");
   await expect(slider).toHaveAttribute("aria-valuetext", /^0 km from the start/);
-  await expect(stop("The dam")).toHaveAttribute("aria-current", "true");
+  await expect(stop("0 km The dam")).toHaveAttribute("aria-current", "true");
 
   await stop("Highest point").click();
   await expect(slider).toHaveAttribute("aria-valuetext", "4.2 km from the start, 474 m high");
@@ -89,9 +141,10 @@ test("every photo is credited", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Photo and map credits" }).click();
   await expect(page.getByRole("heading", { name: "Credits" })).toBeVisible();
+  const credits = page.getByRole("main").getByRole("listitem");
   // The sample content has 16 different photos.
-  await expect(page.locator("main li")).toHaveCount(16);
-  await expect(page.locator("main li").filter({ has: page.locator("a[href^='https://']") })).toHaveCount(16);
+  await expect(credits).toHaveCount(16);
+  await expect(credits.filter({ has: page.locator("a[href^='https://']") })).toHaveCount(16);
 });
 
 test("no page scrolls sideways on a small phone", async ({ page }) => {

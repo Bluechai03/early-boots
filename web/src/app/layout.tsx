@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HikesLink } from "@/components/hikes-link";
 import { PreviewBanner } from "@/components/preview-banner";
 import "./globals.css";
+import "./transitions.css";
 
 const body = Barlow({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const head = Barlow_Condensed({ variable: "--font-head", subsets: ["latin"], weight: "800" });
@@ -25,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="wrap">
               <Link href="/">Early Boots</Link>
               <nav aria-label="Main">
-                <Link href="/#hikes">Hikes</Link>
+                <Suspense fallback={<Link href="/#hikes">Hikes</Link>}>
+                  <HikesLink />
+                </Suspense>
                 <Link href="/#guides">Guides</Link>
               </nav>
             </div>
