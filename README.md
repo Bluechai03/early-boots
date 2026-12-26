@@ -25,7 +25,7 @@ Start Strapi before you run `npm run build` in `web`, because the build reads th
 
 ## Check it
 
-In `e2e`, run `npm install` and `npx playwright install chromium` once, then `npm test`. This starts a separate Strapi and website with their own sample content, then opens them in a real browser. Your own content isn't touched.
+In `e2e`, run `npm install` and `npx playwright install chromium` once, then `npm test`. This starts a separate Strapi and website with their own sample content, then opens them in a real browser. Your own content isn't touched. The same checks run on every pull request.
 
 ## Where things are
 
