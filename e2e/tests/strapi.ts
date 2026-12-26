@@ -1,0 +1,120 @@
+import { test as base, expect, type APIRequestContext } from "@playwright/test";
+
+/** A date in the UAE, counted from today, as YYYY-MM-DD. */
+export function daysFromNow(days: number) {
+  const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(date);
+}
+
+/** The way the website writes a date, such as "Saturday 2 January". */
+export function asShown(date: string) {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(date),
+  );
+}
+
+type Trip = { documentId: string; title: string; slug: string };
+type Departure = { date: string; isFull?: boolean };
+
+const TRIPS = `${process.env.STRAPI_URL}/content-manager/collection-types/api::trip.trip`;
+
+/** Changes content the way the Strapi editor does, without clicking through it. */
+class Strapi {
+  constructor(
+    private request: APIRequestContext,
+    private headers: { Authorization: string },
+  ) {}
+
+  async publishTrip(trip: { title: string; departures: Departure[] }): Promise<Trip> {
+    const slug = `${trip.title.toLowerCase().replaceAll(" ", "-")}-${Date.now()}`;
+    const response = await this.request.post(`${TRIPS}/actions/publish`, {
+      headers: this.headers,
+      data: {
+        slug,
+        level: "Moderate",
+        emirate: "Fujairah",
+        summary: "A route made by the browser checks.",
+        description: "This trip is removed when the check ends.",
+        startTime: "07:00:00.000",
+        hours: 3,
+        priceAed: 100,
+        meetingPoint: "The car park",
+        whatToBring: "Water",
+        elevation: [
+          { km: 0, metres: 100 },
+          { km: 2, metres: 300 },
+          { km: 4, metres: 100 },
+        ],
+        title: trip.title,
+        departures: trip.departures.map(({ date, isFull = false }) => ({ date, isFull })),
+      },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+    return (await response.json()).data;
+  }
+
+  async findTrip(title: string): Promise<Trip> {
+    const response = await this.request.get(TRIPS, { headers: this.headers, params: { _q: title } });
+    const { results } = await response.json();
+    expect(results).toHaveLength(1);
+    return results[0];
+  }
+
+  async unpublish({ documentId }: Trip) {
+    const response = await this.request.post(`${TRIPS}/${documentId}/actions/unpublish`, {
+      headers: this.headers,
+      data: {},
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+  }
+
+  async republish({ documentId }: Trip) {
+    const response = await this.request.post(`${TRIPS}/${documentId}/actions/publish`, {
+      headers: this.headers,
+      data: {},
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+  }
+
+  async remove({ documentId }: Trip) {
+    await this.request.delete(`${TRIPS}/${documentId}`, { headers: this.headers });
+  }
+}
+
+type Fixtures = {
+  strapi: Strapi;
+  /** Publishes a trip that is removed when the test ends. */
+  publishTrip: Strapi["publishTrip"];
+};
+
+export const test = base.extend<Fixtures, { editorToken: string }>({
+  // Strapi limits how often someone can sign in, so each worker does it once.
+  editorToken: [
+    async ({ playwright }, use) => {
+      const request = await playwright.request.newContext();
+      const response = await request.post(`${process.env.STRAPI_URL}/admin/login`, {
+        data: { email: process.env.EDITOR_EMAIL, password: process.env.EDITOR_PASSWORD },
+      });
+      expect(response.ok(), await response.text()).toBe(true);
+      await use((await response.json()).data.token);
+      await request.dispose();
+    },
+    { scope: "worker" },
+  ],
+  strapi: async ({ playwright, editorToken }, use) => {
+    const request = await playwright.request.newContext();
+    await use(new Strapi(request, { Authorization: `Bearer ${editorToken}` }));
+    await request.dispose();
+  },
+  publishTrip: async ({ strapi }, use) => {
+    const made: Trip[] = [];
+    await use(async (trip) => {
+      const published = await strapi.publishTrip(trip);
+      made.push(published);
+      return published;
+    });
+    for (const trip of made) await strapi.remove(trip);
+  },
+});
+
+export { expect };

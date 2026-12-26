@@ -23,11 +23,16 @@ You need Node 22 or newer.
 
 Start Strapi before you run `npm run build` in `web`, because the build reads the content.
 
+## Check it
+
+In `e2e`, run `npm install` and `npx playwright install chromium` once, then `npm test`. This starts a separate Strapi and website with their own sample content, then opens them in a real browser. Your own content isn't touched.
+
 ## Where things are
 
 - `cms/src/api`: the three kinds of content (trip, guide and homepage)
 - `cms/config/admin.ts`: which page each preview opens
 - `web/src/lib/strapi.ts`: every read from Strapi
+- `e2e/tests`: the browser checks
 - `web/src/app/api`: the preview and refresh addresses that Strapi calls
 
 ## Known limits
