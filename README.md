@@ -7,6 +7,7 @@ A demo website for a made-up hiking company, built with Next.js and Strapi. The 
 - **Content that links together.** Each trip has a guide and a list of dates, so every detail is edited in one place.
 - **Dates that look after themselves.** A hike leaves the website on the day it happens. Nobody has to delete it.
 - **Routes drawn from content.** Editors enter heights along the route and the stops worth knowing. The site draws the height chart and works out the distance. A hike can also have a map, and moving along the chart moves a dot on it.
+- **An editor in plain words.** Every field in Strapi has a clear name, and the ones that are easy to get wrong have a hint. A closed row shows its date or distance.
 - **Preview before publishing.** "Open preview" in Strapi shows unpublished changes on the real page.
 - **Fast pages that stay current.** Pages are cached, and publishing in Strapi refreshes them.
 - **Limited access.** The website reads Strapi with a read-only token that stays on the server.
@@ -30,6 +31,7 @@ In `e2e`, run `npm install` and `npx playwright install chromium` once, then `np
 ## Where things are
 
 - `cms/src/api`: the three kinds of content (trip, guide and homepage)
+- `cms/src/editor-settings.ts`: the names and hints editors see. They are applied each time Strapi starts, so change them here and not in Strapi's own settings
 - `cms/config/admin.ts`: which page each preview opens
 - `web/src/lib/strapi.ts`: every read from Strapi
 - `cms/sample-content`: the sample photos, maps and routes
