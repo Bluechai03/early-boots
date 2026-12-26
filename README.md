@@ -1,12 +1,12 @@
 # Early Boots
 
-A demo website for a made-up hiking company, built with Next.js and Strapi. The team can change the trips, dates, guides and homepage in Strapi without a developer. The company and its routes are not real.
+A demo website for a made-up hiking company, built with Next.js and Strapi. The team can change the trips, dates, guides and homepage in Strapi without a developer. The company, its guides, dates and prices are made up. The routes and photos are of real places in the UAE.
 
 ## What it shows
 
 - **Content that links together.** Each trip has a guide and a list of dates, so every detail is edited in one place.
 - **Dates that look after themselves.** A hike leaves the website on the day it happens. Nobody has to delete it.
-- **Routes drawn from content.** Editors enter a few heights along the route, and the site draws the profile and works out the distance and climb.
+- **Routes drawn from content.** Editors enter heights along the route and the stops worth knowing. The site draws the height chart and works out the distance. A hike can also have a map, and moving along the chart moves a dot on it.
 - **Preview before publishing.** "Open preview" in Strapi shows unpublished changes on the real page.
 - **Fast pages that stay current.** Pages are cached, and publishing in Strapi refreshes them.
 - **Limited access.** The website reads Strapi with a read-only token that stays on the server.
@@ -32,11 +32,20 @@ In `e2e`, run `npm install` and `npx playwright install chromium` once, then `np
 - `cms/src/api`: the three kinds of content (trip, guide and homepage)
 - `cms/config/admin.ts`: which page each preview opens
 - `web/src/lib/strapi.ts`: every read from Strapi
+- `cms/sample-content`: the sample photos, maps and routes
 - `e2e/tests`: the browser checks
 - `web/src/app/api`: the preview and refresh addresses that Strapi calls
 
 ## Known limits
 
 - It isn't online yet, and you can't book a hike.
+- A map needs a picture and a line of points made outside Strapi. A hike without one still works.
+- The maps are for the demo. Don't use them to find your way on a hike.
 - An address for a hike that doesn't exist shows the "can't find that page" message but answers with status 200, because the page has started streaming. Next.js marks it as not to be indexed.
 - Guide photos can be added in Strapi but aren't shown on the site yet.
+
+## Credits
+
+Photo credits are in `cms/sample-content/photos.json` and on the website's credits page. Most photos are CC BY-SA 4.0 from Wikimedia Commons, resized. One is from Pexels.
+
+Map data is © OpenStreetMap contributors. Heights are from Copernicus GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.

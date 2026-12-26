@@ -8,21 +8,23 @@ test("past dates are hidden and full dates are marked", async ({ page, publishTr
   });
 
   await page.goto(`/hikes/${trip.slug}`);
-  const dates = page.getByRole("complementary", { name: "Dates and facts" }).getByRole("listitem");
+  const dates = page.getByRole("complementary", { name: "Dates" }).getByRole("listitem");
   await expect(dates).toHaveText([`${asShown(full)}Full`, `${asShown(open)}Space left`]);
 
   await expect(async () => {
     await page.goto("/");
-    const hikes = page.getByRole("link", { name: trip.title });
-    await expect(hikes).toHaveCount(2, { timeout: 1000 });
-    await expect(hikes.first()).toContainText("Full");
-    await expect(hikes.last()).toContainText("AED 100");
+    const card = page.getByRole("link", { name: trip.title });
+    await expect(card).toHaveCount(1, { timeout: 1000 });
+    // The card skips the full date and shows the next one with space.
+    await expect(card).toContainText(asShown(open));
+    await expect(card).toContainText("AED 100");
+    await expect(card).toContainText("1 more date");
   }).toPass();
 });
 
 test("the level filter shows only matching hikes", async ({ page }) => {
   await page.goto("/");
-  const hikes = page.locator("#hikes").getByRole("listitem");
+  const hikes = page.locator("#hikes").getByRole("link");
   const all = await hikes.count();
 
   await page.getByRole("button", { name: "Easy" }).click();
@@ -32,12 +34,12 @@ test("the level filter shows only matching hikes", async ({ page }) => {
   expect(easy).toBeLessThan(all);
   await expect(hikes.filter({ hasText: "Easy" })).toHaveCount(easy);
 
-  await page.getByRole("button", { name: "All levels" }).click();
+  await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(hikes).toHaveCount(all);
 });
 
 test("a level with no dates says so", async ({ page, strapi }) => {
-  const onlyHardTrip = await strapi.findTrip("The long ridge");
+  const onlyHardTrip = await strapi.findTrip("Hidden Oasis loop");
   await strapi.unpublish(onlyHardTrip);
   try {
     await expect(async () => {
@@ -52,6 +54,105 @@ test("a level with no dates says so", async ({ page, strapi }) => {
     await page.goto("/");
     await expect(page.getByRole("link", { name: onlyHardTrip.title })).not.toHaveCount(0, { timeout: 1000 });
   }).toPass();
+});
+
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`opening a hike and going back returns to its card (motion: ${motion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    // Note which photos move each time the page changes.
+    await page.addInitScript(() => {
+      const moved: string[] = [];
+      Object.assign(window, { moved });
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (update) => {
+        const transition = start(update);
+        transition.ready.then(
+          () => {
+            for (const { effect } of document.getAnimations()) {
+              const name = (effect as KeyframeEffect).pseudoElement?.match(/group\((photo-.+)\)/)?.[1];
+              if (name) moved.push(name);
+            }
+          },
+          (reason) => moved.push(String(reason)),
+        );
+        return transition;
+      };
+    });
+    const moved = () => page.evaluate(() => (window as unknown as { moved: string[] }).moved);
+    const photo = "photo-hatta-ridge-loop";
+
+    // Right after a publish, Next.js has to make the hike page again. The first person to open it
+    // gets the page without the moving photo, so this visit is that first person.
+    await page.goto("/hikes/hatta-ridge-loop");
+    await page.goto("/");
+    const card = page.locator("#hikes").getByRole("link", { name: "Hatta ridge loop" });
+    await page.waitForLoadState("networkidle");
+    // Only photos that are on the screen move.
+    await card.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    await card.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeInViewport();
+    await expect.poll(moved).toEqual(motion === "reduce" ? [] : [photo]);
+
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Hikes" }).click();
+    await expect(page).toHaveURL(/\/#hatta-ridge-loop$/);
+    await expect(card).toBeInViewport({ ratio: 0.5 });
+    await expect.poll(moved).toEqual(motion === "reduce" ? [] : [photo, photo]);
+  });
+}
+
+test("the site works in a browser without page transitions", async ({ page }) => {
+  await page.addInitScript(() => Object.assign(document, { startViewTransition: undefined }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Moderate" }).click();
+  await page.locator("#hikes").getByRole("link", { name: "Hatta ridge loop" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeInViewport();
+});
+
+test("the chart and the stops move along the same route", async ({ page }) => {
+  await page.goto("/hikes/wadi-shawka-dam-loop");
+  const slider = page.getByRole("slider", { name: "Move along the route" });
+  const stop = (name: string) => page.getByRole("button", { name });
+
+  await slider.fill("0");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^0 km from the start/);
+  await expect(stop("0 km The dam")).toHaveAttribute("aria-current", "true");
+
+  await stop("Highest point").click();
+  await expect(slider).toHaveAttribute("aria-valuetext", "4.2 km from the start, 474 m high");
+  await expect(stop("Highest point")).toHaveAttribute("aria-current", "true");
+
+  await slider.focus();
+  await page.keyboard.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^8.1 km from the start/);
+  await expect(stop("Down to the dam")).toHaveAttribute("aria-current", "true");
+});
+
+test("a hike without photos, a map or stops still has a full page", async ({ page, publishTrip }) => {
+  const trip = await publishTrip({ title: "Plain check", departures: [{ date: daysFromNow(9) }] });
+  await page.goto(`/hikes/${trip.slug}`);
+  await expect(page.getByRole("heading", { name: trip.title })).toBeVisible();
+  const slider = page.getByRole("slider", { name: "Move along the route" });
+  await slider.fill("100");
+  await expect(slider).toHaveAttribute("aria-valuetext", "2 km from the start, 300 m high");
+  await expect(page.getByRole("img", { name: /^Map of/ })).toHaveCount(0);
+});
+
+test("every photo is credited", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Photo and map credits" }).click();
+  await expect(page.getByRole("heading", { name: "Credits" })).toBeVisible();
+  const credits = page.getByRole("main").getByRole("listitem");
+  // The sample content has 16 different photos.
+  await expect(credits).toHaveCount(16);
+  await expect(credits.filter({ has: page.locator("a[href^='https://']") })).toHaveCount(16);
+});
+
+test("no page scrolls sideways on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ["/", "/hikes/hidden-oasis-loop", "/credits"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.body.scrollWidth), path).toBeLessThanOrEqual(360);
+  }
 });
 
 test("a hike that doesn't exist leads back to the current hikes", async ({ page }) => {

@@ -1,0 +1,215 @@
+.walk {
+  position: relative;
+  display: grid;
+  gap: 1.125rem;
+  margin-top: 1.625rem;
+}
+
+.map {
+  grid-area: 1 / 1;
+  position: relative;
+  aspect-ratio: 1.14;
+  background: var(--sand);
+}
+
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map text {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.readout {
+  min-width: 8.25rem;
+  padding: 0.5rem 0.875rem 0.625rem;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  justify-self: start;
+}
+
+.map .readout {
+  position: absolute;
+}
+
+.map[data-corner*="top"] .readout {
+  top: 0;
+}
+
+.map[data-corner*="bottom"] .readout {
+  bottom: 0;
+}
+
+.map[data-corner*="left"] .readout {
+  left: 0;
+}
+
+.map[data-corner*="right"] .readout {
+  right: 0;
+}
+
+.readout strong {
+  display: block;
+  font: 800 2rem / 1.1 var(--font-head);
+}
+
+.chart {
+  position: relative;
+}
+
+.drawing {
+  position: relative;
+  height: 8.125rem;
+}
+
+.drawing svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ahead {
+  opacity: 0.35;
+}
+
+.done {
+  clip-path: inset(0 calc(100% - var(--share) * 100%) 0 0);
+}
+
+.dot {
+  position: absolute;
+  top: calc(var(--top) * 100%);
+  bottom: 0;
+  left: calc(var(--share) * 100%);
+  border-left: 3px solid var(--sun);
+  translate: -50%;
+}
+
+.dot::before {
+  content: "";
+  position: absolute;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  translate: calc(-50% - 1.5px) -50%;
+}
+
+/* The real slider lies over the drawing, so touch, mouse and keyboard all work. */
+.chart input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 8.125rem;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.chart:has(input:focus-visible) .drawing {
+  outline: 3px solid var(--sun);
+  outline-offset: 4px;
+}
+
+.chart p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.stops {
+  padding: 0;
+  list-style: none;
+}
+
+.stops li + li {
+  border-top: 2px solid rgb(255 255 255 / 0.28);
+}
+
+.stops button {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.875rem 0.625rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stops b {
+  color: var(--sun);
+  font: 800 1.625rem / 1.1 var(--font-head);
+  white-space: nowrap;
+}
+
+.stops strong {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.stops button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.stops button[aria-current="true"] {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.stops button[aria-current="true"] b {
+  color: inherit;
+}
+
+/* On a phone the map stays in view while someone taps through the stops. */
+@media (max-width: 43.99rem) and (min-height: 40rem) {
+  .map {
+    position: sticky;
+    top: 3.75rem;
+    z-index: 3;
+    box-shadow: 0 0 0 1.25rem var(--teal);
+    clip-path: inset(-1.25rem -1.25rem 0);
+  }
+}
+
+@media (min-width: 60rem) {
+  .walk {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .map {
+    aspect-ratio: auto;
+    height: 37.5rem;
+  }
+
+  .stops {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+
+  .chart {
+    grid-column: 1 / -1;
+  }
+
+  .walk[data-map="false"] .stops {
+    grid-area: auto / 1 / auto / -1;
+  }
+}

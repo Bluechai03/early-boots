@@ -1,0 +1,14 @@
+.credits h2 {
+  margin-top: 1.5rem;
+  font-size: 2rem;
+}
+
+.credits ul {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.credits p {
+  max-width: 46rem;
+}

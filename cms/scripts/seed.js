@@ -5,50 +5,94 @@ const path = require('node:path');
 const { createStrapi, compileStrapi } = require('@strapi/strapi');
 
 const guides = [
-  { name: 'Salma Rahal', slug: 'salma-rahal', bio: 'Salma leads our easy hikes. She stops often, points out the plants and never leaves anyone at the back.' },
-  { name: 'Joel Mercado', slug: 'joel-mercado', bio: 'Joel likes long ridges and early starts. He carries the extra water, so you can ask him for some.' },
-  { name: 'Tariq Noor', slug: 'tariq-noor', bio: 'Tariq guides the steep routes. He will tell you honestly if a hike is too much for you yet.' },
+  { name: 'Salma Rahal', slug: 'salma-rahal', bio: 'Salma leads our easy hikes. She knows the local plants and walks at the back of the group.' },
+  { name: 'Joel Mercado', slug: 'joel-mercado', bio: 'Joel leads our moderate hikes. He carries extra water for the group.' },
+  { name: 'Tariq Noor', slug: 'tariq-noor', bio: 'Tariq leads our hard hikes. Ask him if you’re not sure a hike is right for you.' },
 ];
 
-const profile = (...points) => points.map(([km, metres]) => ({ km, metres }));
+const samples = path.resolve(__dirname, '../sample-content');
+const photoDetails = require('../sample-content/photos.json');
+const routes = require('../sample-content/routes.json');
 
+const bring = {
+  water: { picture: 'Water', name: '3 litres of water', note: 'For each person' },
+  hat: { picture: 'Hat', name: 'A hat', note: 'There is little shade' },
+  shoes: { picture: 'Shoes', name: 'Shoes with grip', note: 'The ground is rocky' },
+  snacks: { picture: 'Snacks', name: 'Snacks', note: 'Enough for the whole hike' },
+  torch: { picture: 'Torch', name: 'A head torch', note: 'In case we finish late' },
+};
+const usualThings = [bring.water, bring.hat, bring.shoes, bring.snacks];
+const stops = (...rows) => rows.map(([km, title, text]) => ({ km, title, text }));
+
+// The places are real. The dates, prices and guides are made up.
 // weeks: how many weekends from now each date falls. A negative number is in the past.
 const trips = [
   {
-    title: 'Date palm wadi', level: 'Easy', emirate: 'Fujairah', guide: 'salma-rahal', startTime: '07:30:00.000', hours: 2.5, priceAed: 150,
-    summary: 'A flat walk between old farms and shallow pools.',
-    description: 'This is the one to pick if you have never hiked here. The path follows the bottom of the valley, so there is shade early on and almost no climbing.\n\nWe stop at the pools for coffee before we walk back.',
-    meetingPoint: 'The car park at the start of the valley. Any car can reach it.',
-    whatToBring: '1.5 litres of water, a hat and shoes with grip',
-    weeks: [{ in: 0, day: 'Sunday', isFull: true }, { in: 2, day: 'Sunday' }, { in: 4, day: 'Sunday' }],
-    elevation: profile([0, 180], [0.8, 195], [1.6, 214], [2.3, 240], [2.9, 262], [3.6, 236], [4.4, 205], [5.2, 180]),
+    title: 'Wadi Shawka Dam loop', level: 'Easy', emirate: 'Ras Al Khaimah', guide: 'salma-rahal', startTime: '06:00:00.000', hours: 3.5, priceAed: 150,
+    summary: 'A flat walk along the wadi, one short climb, and a walk back along the ridge above the reservoir.',
+    description: 'The first three kilometres are flat. The climb is short but steep, with some loose rock.',
+    meetingPoint: 'Shawka Dam car park',
+    whatToBring: usualThings,
+    photo: 'dam', photos: ['pools', 'path', 'peak'],
+    weeks: [{ in: -1, day: 'Saturday' }, { in: 0, day: 'Saturday' }, { in: 2, day: 'Saturday', isFull: true }, { in: 4, day: 'Sunday' }],
+    stops: stops(
+      [0, 'The dam', 'Flat ground past the reservoir.'],
+      [1.6, 'Along the wadi', 'Flat walking between the hills.'],
+      [3.5, 'The climb', 'About 130 metres up.'],
+      [4.23, 'Highest point', '474 metres. We stop for coffee.'],
+      [5.7, 'Along the ridge', 'Small ups and downs on the way back.'],
+      [7.5, 'Down to the dam', 'A short, steep end.'],
+    ),
   },
   {
-    title: 'Goat saddle loop', level: 'Moderate', emirate: 'Ras Al Khaimah', guide: 'joel-mercado', startTime: '06:30:00.000', hours: 4, priceAed: 200,
-    summary: 'Up an old goat track to a saddle with the sea on one side.',
-    description: 'The climb is steady and takes about ninety minutes. At the saddle you can see the sea behind you and the mountains in front.\n\nWe go down the other side, so you never walk the same path twice.',
-    meetingPoint: 'The petrol station before the mountain road. We share cars from there.',
-    whatToBring: '2.5 litres of water, snacks, a hat and hiking shoes',
-    weeks: [{ in: -1, day: 'Saturday' }, { in: 0, day: 'Saturday' }, { in: 3, day: 'Saturday' }],
-    elevation: profile([0, 210], [0.9, 290], [1.7, 430], [2.4, 520], [3.1, 690], [3.5, 742], [4.3, 610], [5.2, 560], [6.1, 380], [7.4, 210]),
+    title: 'Al Rabi hill', level: 'Easy', emirate: 'Sharjah', area: 'Khor Fakkan', guide: 'salma-rahal', startTime: '06:30:00.000', hours: 2.5, priceAed: 120,
+    summary: 'A short, steep hike from the edge of Khor Fakkan to the top of the hill, with views over the town.',
+    description: 'The path is steep for most of the way up. There is little shade, so we start early.',
+    meetingPoint: 'Al Rabi trail car park, Khor Fakkan',
+    whatToBring: usualThings,
+    photo: 'khor', photos: ['village', 'rafisah'],
+    weeks: [{ in: 0, day: 'Sunday', isFull: true }],
+    stops: stops(
+      [0, 'The start', 'At the foot of the hill, on the edge of town.'],
+      [0.6, 'The climb', 'Steep from here to the top.'],
+      [1.62, 'Highest point', '389 metres. We stop for coffee.'],
+      [2.5, 'The second path', 'We go down a different path, with zigzags.'],
+      [3.7, 'Nearly back', 'The last part is the same path we started on.'],
+    ),
   },
   {
-    title: 'Two pools canyon', level: 'Moderate', emirate: 'Sharjah', guide: 'salma-rahal', startTime: '07:00:00.000', hours: 3.5, priceAed: 180,
-    summary: 'Boulder steps, narrow walls and somewhere to cool your feet.',
-    description: 'You will use your hands in a few places, but nothing is high. The canyon gets narrow in the middle and opens again at the second pool.\n\nWe check the forecast the night before. If there is any chance of rain we move the date.',
-    meetingPoint: 'The village mosque car park',
-    whatToBring: '2 litres of water, shoes that can get wet and a dry pair of socks',
-    weeks: [{ in: 1, day: 'Saturday' }, { in: 4, day: 'Saturday' }],
-    elevation: profile([0, 320], [0.7, 345], [1.3, 420], [1.9, 440], [2.6, 545], [3.2, 560], [3.9, 455], [4.8, 380], [6, 320]),
+    title: 'Hidden Oasis loop', level: 'Hard', emirate: 'Ras Al Khaimah', area: 'Below Jebel Jais', guide: 'tariq-noor', startTime: '06:00:00.000', hours: 6, priceAed: 260,
+    summary: 'A full-day hike up Wadi Jib to a group of palm trees, then a long climb to the farming village of Musaibat.',
+    description: 'This is our longest hike, with the most climbing. Choose it if you hike often and are comfortable on steep, rocky ground.',
+    meetingPoint: 'The start of the track in Wadi Jib',
+    whatToBring: [bring.water, bring.hat, bring.shoes, bring.torch],
+    photo: 'palms', photos: ['gorge', 'terraces', 'jais'],
+    weeks: [{ in: 1, day: 'Saturday' }, { in: 3, day: 'Saturday' }],
+    stops: stops(
+      [0, 'Wadi Jib', 'A wide track up the valley.'],
+      [3.9, 'The oasis', 'Palms and flat green ground.'],
+      [4.4, 'The long climb', 'Uphill most of the way to the top.'],
+      [6.2, 'Highest point', '1,019 metres. We stop for lunch.'],
+      [6.6, 'Musaibat', 'Old stone fields next to the path.'],
+      [8.8, 'Down to Wadi Lahsa', 'Steep and rocky.'],
+    ),
   },
   {
-    title: 'The long ridge', level: 'Hard', emirate: 'Ras Al Khaimah', guide: 'tariq-noor', startTime: '05:00:00.000', hours: 8, priceAed: 320,
-    summary: 'A full day above a thousand metres, starting in the dark.',
-    description: 'We start with head torches and reach the ridge for sunrise. After that it is up and down for four hours, with loose rock in places.\n\nPlease do one of our moderate hikes first, so Tariq knows how you walk.',
-    meetingPoint: 'The trailhead lay-by. You need a car with high clearance.',
-    whatToBring: '4 litres of water, lunch, a head torch, hiking boots and a warm layer',
-    weeks: [{ in: 2, day: 'Saturday' }, { in: 5, day: 'Saturday' }],
-    elevation: profile([0, 540], [1.4, 760], [2.6, 1010], [3.5, 1180], [4.6, 1120], [5.7, 1290], [6.9, 1210], [8.2, 1385], [9.6, 1160], [11.3, 890], [13.8, 540]),
+    title: 'Hatta ridge loop', level: 'Moderate', emirate: 'Dubai', area: 'Hatta', guide: 'joel-mercado', startTime: '06:30:00.000', hours: 2.5, priceAed: 180,
+    summary: 'A flat walk up the valley, then a steep climb to the ridge above Hatta.',
+    description: 'The first part is almost flat. The climb is about 200 metres, and the way down is just as steep.',
+    meetingPoint: 'Hatta Wadi Hub',
+    whatToBring: usualThings,
+    photo: 'hatta', photos: ['valley', 'ridge', 'reeds'],
+    weeks: [{ in: 1, day: 'Sunday' }, { in: 4, day: 'Saturday' }],
+    stops: stops(
+      [0, 'The start', 'Next to Hatta Wadi Hub.'],
+      [0.8, 'Up the valley', 'Almost flat.'],
+      [1.7, 'The climb', 'About 200 metres up to the ridge.'],
+      [2.45, 'Highest point', '585 metres. We stop for coffee.'],
+      [3, 'The other side', 'We go down a second path. It is also steep.'],
+      [4, 'Back in the valley', 'Flat walking back to the cars.'],
+    ),
   },
 ];
 
@@ -61,15 +105,32 @@ function weekendDate({ in: weeks, day }) {
 }
 
 const homepage = {
-  announcement: 'We hike from October to the end of March',
-  headline: 'Be on the mountain before the heat is',
-  intro: 'Early Boots runs small guided hikes in the Hajar Mountains. You drive to the start, and we take care of the route, the first aid kit and the coffee.',
-  firstHikeTitle: 'If it’s your first hike',
-  firstHikeText: 'Start with an easy one, even if you’re fit, because loose rock takes some getting used to. Bring more water than you think you need. Groups stay under twelve people, and we walk at the pace of the slowest person.',
+  announcement: 'We add new dates every month',
+  headline: 'Small guided hikes in the UAE mountains',
+  intro: 'We hike in the Hajar Mountains on weekend mornings, from October to March. A guide leads every group and brings first aid and coffee.',
+  photos: ['pools', 'path', 'people', 'peak'],
+  facts: [
+    { value: '4 routes', label: 'from easy to hard' },
+    { value: 'Under 12', label: 'people in a group' },
+    { value: '6 am', label: 'is a normal start' },
+    { value: 'Oct to Mar', label: 'is our season' },
+  ],
+  firstHikeTitle: 'Your first hike',
+  firstHikeText: 'Choose an easy hike first, even if you’re fit, because the ground is rocky. Bring 3 litres of water. The group walks at the pace of the slowest person.',
   seo: { title: 'Early Boots: small guided hikes in the UAE', description: 'Small guided hikes in the Hajar Mountains for beginners and regular hikers. See the next dates, the level of each route and who is guiding.' },
 };
 
 const slugify = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/** Adds a picture to Strapi's media library and returns its id. */
+async function upload(strapi, file, alternativeText) {
+  const filepath = path.join(samples, file);
+  const [{ id }] = await strapi.plugin('upload').service('upload').upload({
+    data: { fileInfo: { name: path.basename(file), alternativeText } },
+    files: { filepath, originalFilename: path.basename(file), mimetype: 'image/jpeg', size: fs.statSync(filepath).size },
+  });
+  return id;
+}
 
 async function seed(strapi) {
   if ((await strapi.documents('api::guide.guide').count({})) > 0) {
@@ -81,14 +142,37 @@ async function seed(strapi) {
     const doc = await strapi.documents('api::guide.guide').create({ data, status: 'published' });
     guideIds[data.slug] = doc.documentId;
   }
-  for (const { guide, weeks, ...data } of trips) {
-    const departures = weeks.map(({ isFull = false, ...when }) => ({ date: weekendDate(when), isFull }));
+
+  const images = {};
+  for (const [name, { alt }] of Object.entries(photoDetails)) {
+    images[name] = await upload(strapi, `photos/${name}.jpg`, alt);
+  }
+  const photo = (name) => {
+    const { caption, credit, creditUrl } = photoDetails[name];
+    return { image: images[name], caption, credit, creditUrl };
+  };
+
+  for (const { guide, weeks, ...trip } of trips) {
+    const slug = slugify(trip.title);
+    const { elevation, line } = routes[slug];
     await strapi.documents('api::trip.trip').create({
-      data: { ...data, slug: slugify(data.title), guide: guideIds[guide], departures },
+      data: {
+        ...trip,
+        slug,
+        guide: guideIds[guide],
+        photo: photo(trip.photo),
+        photos: trip.photos.map(photo),
+        departures: weeks.map(({ isFull = false, ...when }) => ({ date: weekendDate(when), isFull })),
+        elevation: elevation.map(([km, metres]) => ({ km, metres })),
+        map: { image: await upload(strapi, `maps/${slug}.jpg`, `Terrain map of ${trip.title}`), line },
+      },
       status: 'published',
     });
   }
-  await strapi.documents('api::homepage.homepage').create({ data: homepage, status: 'published' });
+  await strapi.documents('api::homepage.homepage').create({
+    data: { ...homepage, photos: homepage.photos.map(photo) },
+    status: 'published',
+  });
 
   const token = await strapi.service('admin::api-token').create({
     name: 'Website (read only)',

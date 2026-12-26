@@ -39,7 +39,7 @@ class Strapi {
         hours: 3,
         priceAed: 100,
         meetingPoint: "The car park",
-        whatToBring: "Water",
+        whatToBring: [{ picture: "Water", name: "Water" }],
         elevation: [
           { km: 0, metres: 100 },
           { km: 2, metres: 300 },

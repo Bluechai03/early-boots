@@ -8,15 +8,20 @@
     "slug": { "type": "uid", "targetField": "title", "required": true },
     "level": { "type": "enumeration", "enum": ["Easy", "Moderate", "Hard"], "required": true },
     "emirate": { "type": "enumeration", "enum": ["Ras Al Khaimah", "Fujairah", "Sharjah", "Dubai"], "required": true },
+    "area": { "type": "string", "maxLength": 60 },
+    "photo": { "type": "component", "component": "shared.photo" },
+    "photos": { "type": "component", "component": "shared.photo", "repeatable": true, "max": 3 },
     "summary": { "type": "string", "required": true, "maxLength": 140 },
     "description": { "type": "text", "required": true },
     "startTime": { "type": "time", "required": true },
     "hours": { "type": "decimal", "required": true, "min": 0.5, "max": 14 },
     "priceAed": { "type": "integer", "required": true, "min": 0 },
     "meetingPoint": { "type": "string", "required": true, "maxLength": 140 },
-    "whatToBring": { "type": "text", "required": true },
+    "whatToBring": { "type": "component", "component": "trip.item", "repeatable": true },
     "guide": { "type": "relation", "relation": "manyToOne", "target": "api::guide.guide", "inversedBy": "trips" },
     "departures": { "type": "component", "component": "trip.departure", "repeatable": true },
-    "elevation": { "type": "component", "component": "trip.elevation-point", "repeatable": true, "required": true, "min": 2 }
+    "elevation": { "type": "component", "component": "trip.elevation-point", "repeatable": true, "required": true, "min": 2 },
+    "map": { "type": "component", "component": "trip.map" },
+    "stops": { "type": "component", "component": "trip.stop", "repeatable": true }
   }
 }

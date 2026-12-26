@@ -7,6 +7,8 @@
     "announcement": { "type": "string", "maxLength": 120 },
     "headline": { "type": "string", "required": true, "maxLength": 80 },
     "intro": { "type": "text", "required": true, "maxLength": 280 },
+    "photos": { "type": "component", "component": "shared.photo", "repeatable": true, "max": 4 },
+    "facts": { "type": "component", "component": "shared.fact", "repeatable": true, "max": 4 },
     "firstHikeTitle": { "type": "string", "required": true, "maxLength": 60 },
     "firstHikeText": { "type": "text", "required": true },
     "seo": { "type": "component", "component": "shared.seo", "required": true }

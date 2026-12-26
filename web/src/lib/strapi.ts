@@ -11,28 +11,65 @@ export type Guide = {
 
 export type ElevationPoint = { km: number; metres: number };
 
+export type StrapiImage = {
+  url: string;
+  width: number;
+  height: number;
+  alternativeText: string | null;
+  focalPoint: { x: number; y: number } | null;
+  /** Strapi leaves these out for very small pictures. */
+  formats: { thumbnail?: { url: string } } | null;
+};
+
+export type Photo = {
+  id: number;
+  image: StrapiImage;
+  caption: string;
+  credit: string | null;
+  creditUrl: string | null;
+};
+
+/** The line is the route as [across, down] percentages of the picture, evenly spaced by distance. */
+export type RouteMap = { image: StrapiImage; line: [number, number][] };
+
+export type Stop = { id: number; km: number; title: string; text: string };
+
+export type Item = {
+  id: number;
+  picture: "Water" | "Hat" | "Shoes" | "Snacks" | "Torch";
+  name: string;
+  note: string | null;
+};
+
 export type Trip = {
   documentId: string;
   title: string;
   slug: string;
   level: "Easy" | "Moderate" | "Hard";
   emirate: string;
+  area: string | null;
+  photo: Photo | null;
+  photos: Photo[];
   summary: string;
   description: string;
   startTime: string;
   hours: number;
   priceAed: number;
   meetingPoint: string;
-  whatToBring: string;
+  whatToBring: Item[];
   guide: Guide | null;
   departures: { id: number; date: string; isFull: boolean }[];
   elevation: ElevationPoint[];
+  map: RouteMap | null;
+  stops: Stop[];
 };
 
 export type Homepage = {
   announcement: string | null;
   headline: string;
   intro: string;
+  photos: Photo[];
+  facts: { id: number; value: string; label: string }[];
   firstHikeTitle: string;
   firstHikeText: string;
   seo: { title: string; description: string };
@@ -71,16 +108,40 @@ async function today() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(new Date());
 }
 
-const TRIP_PARTS = { "populate[0]": "guide", "populate[1]": "departures", "populate[2]": "elevation" };
+const TRIP_PARTS = {
+  "populate[guide]": "true",
+  "populate[departures]": "true",
+  "populate[elevation]": "true",
+  "populate[whatToBring]": "true",
+  "populate[stops]": "true",
+  "populate[photo][populate]": "image",
+  "populate[photos][populate]": "image",
+  "populate[map][populate]": "image",
+};
 
-/** Keeps only the dates people can still join, soonest first. */
-const withUpcomingDates = (trip: Trip, now: string): Trip => ({
+const HOMEPAGE_PARTS = {
+  "populate[seo]": "true",
+  "populate[facts]": "true",
+  "populate[photos][populate]": "image",
+};
+
+/** The line is typed in as JSON, so a map with a broken one is left out instead of breaking the page. */
+const isLine = (line: unknown): line is RouteMap["line"] =>
+  Array.isArray(line) &&
+  line.length > 1 &&
+  line.every((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite));
+
+/** Keeps only the dates people can still join, soonest first, and puts the route in order. */
+const tidy = (trip: Trip, now: string): Trip => ({
   ...trip,
+  map: trip.map && isLine(trip.map.line) ? trip.map : null,
+  elevation: trip.elevation.toSorted((a, b) => a.km - b.km),
+  stops: trip.stops.toSorted((a, b) => a.km - b.km),
   departures: trip.departures.filter(({ date }) => date > now).toSorted((a, b) => a.date.localeCompare(b.date)),
 });
 
 export async function getHomepage() {
-  return read<Homepage>("homepage", { populate: "seo" }, await currentStatus());
+  return read<Homepage>("homepage", HOMEPAGE_PARTS, await currentStatus());
 }
 
 export async function getGuides() {
@@ -92,7 +153,7 @@ export async function getTrips() {
     read<Trip[]>("trips", { ...TRIP_PARTS, "pagination[pageSize]": "100" }, await currentStatus()),
     today(),
   ]);
-  return trips.map((trip) => withUpcomingDates(trip, now));
+  return trips.map((trip) => tidy(trip, now));
 }
 
 export async function getTrip(slug: string) {
@@ -100,7 +161,7 @@ export async function getTrip(slug: string) {
     read<Trip[]>("trips", { ...TRIP_PARTS, "filters[slug][$eq]": slug }, await currentStatus()),
     today(),
   ]);
-  return trip ? withUpcomingDates(trip, now) : null;
+  return trip ? tidy(trip, now) : null;
 }
 
 /** For generateStaticParams, which runs at build time without a request. */

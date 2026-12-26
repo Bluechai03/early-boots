@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Overpass } from "next/font/google";
+import { Aleo, Source_Sans_3 } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HikesLink } from "@/components/hikes-link";
 import { PreviewBanner } from "@/components/preview-banner";
 import "./globals.css";
+import "./transitions.css";
 
-const overpass = Overpass({ variable: "--font-body", subsets: ["latin"] });
+const body = Source_Sans_3({ variable: "--font-body", subsets: ["latin"] });
+const head = Aleo({ variable: "--font-head", subsets: ["latin"], weight: "800" });
 
 export const metadata: Metadata = {
   title: { default: "Early Boots", template: "%s | Early Boots" },
@@ -14,28 +17,39 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={overpass.variable}>
+    <html lang="en" className={`${body.variable} ${head.variable}`} data-scroll-behavior="smooth">
       <body>
-        <Suspense>
-          <PreviewBanner />
-        </Suspense>
-        <header className="site-header">
-          <div className="wrap">
-            <Link href="/" className="wordmark">
-              Early Boots
-            </Link>
-            <nav aria-label="Main">
-              <Link href="/#hikes">Hikes</Link>
-              <Link href="/#guides">Guides</Link>
-            </nav>
-          </div>
-        </header>
+        <div className="top">
+          <Suspense>
+            <PreviewBanner />
+          </Suspense>
+          <header className="site-header teal">
+            <div className="wrap">
+              <Link href="/">Early Boots</Link>
+              <nav aria-label="Main">
+                <Suspense fallback={<Link href="/#hikes">Hikes</Link>}>
+                  <HikesLink />
+                </Suspense>
+                <Link href="/#guides">Guides</Link>
+              </nav>
+            </div>
+          </header>
+        </div>
         {children}
         <footer className="site-footer">
-          <p className="wrap">
-            Early Boots is a made-up company, and its routes are made up too, so please don’t hike from this site. It’s a
-            demo by Anna M, built with Next.js and Strapi.
-          </p>
+          <div className="wrap">
+            <p>
+              Early Boots is a made-up company. Its guides, dates and prices are made up too, so you can’t book here. The
+              places are real.
+            </p>
+            <p>
+              Maps: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Don’t use them to
+              find your way on a hike.
+            </p>
+            <p>
+              A demo by Anna M, built with Next.js and Strapi. <Link href="/credits">Photo and map credits</Link>
+            </p>
+          </div>
         </footer>
       </body>
     </html>

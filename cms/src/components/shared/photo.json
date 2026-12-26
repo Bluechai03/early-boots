@@ -1,0 +1,11 @@
+{
+  "collectionName": "components_shared_photos",
+  "info": { "displayName": "Photo", "icon": "picture", "description": "A picture with its caption and the credit for whoever took it" },
+  "options": {},
+  "attributes": {
+    "image": { "type": "media", "multiple": false, "required": true, "allowedTypes": ["images"] },
+    "caption": { "type": "string", "required": true, "maxLength": 60 },
+    "credit": { "type": "string", "maxLength": 160 },
+    "creditUrl": { "type": "string", "maxLength": 300 }
+  }
+}
