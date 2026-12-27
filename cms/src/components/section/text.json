@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_section_texts",
+  "info": { "displayName": "Text with a title", "icon": "file", "description": "A title and some text" },
+  "options": {},
+  "attributes": {
+    "title": { "type": "string", "required": true, "maxLength": 60 },
+    "text": { "type": "text", "required": true }
+  }
+}

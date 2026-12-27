@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { HikeList } from "@/components/hike-list";
 import { MapPicture } from "@/components/map-picture";
 import { Prints } from "@/components/prints";
 import { RouteLine } from "@/components/route-line";
+import { Sections } from "@/components/sections";
 import { nextDate } from "@/lib/format";
 import { linePoints } from "@/lib/route";
 import { getGuides, getHomepage, getTrips, type Trip } from "@/lib/strapi";
@@ -28,9 +28,11 @@ export default async function Home() {
           <div className={styles.title}>
             <h1>{homepage.headline}</h1>
             <p>{homepage.intro}</p>
-            <a href="#hikes" className="button">
-              See the next hikes
-            </a>
+            {homepage.sections.some(({ __component }) => __component === "section.hikes") && (
+              <a href="#hikes" className="button">
+                See the next hikes
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -47,32 +49,7 @@ export default async function Home() {
         </section>
       )}
 
-      <section id="hikes" className="section wrap">
-        <h2>Next hikes</h2>
-        {homepage.announcement && <p className={styles.announcement}>{homepage.announcement}</p>}
-        <HikeList trips={trips} />
-      </section>
-
-      <section className="section teal">
-        <div className={`${styles.first} wrap`}>
-          <h2>{homepage.firstHikeTitle}</h2>
-          <p>{homepage.firstHikeText}</p>
-        </div>
-      </section>
-
-      <section id="guides" className="section sun">
-        <div className="wrap">
-          <h2>Your guides</h2>
-          <ul className={styles.guides}>
-            {guides.map((guide) => (
-              <li key={guide.documentId}>
-                <h3>{guide.name}</h3>
-                <p>{guide.bio}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <Sections sections={homepage.sections} announcement={homepage.announcement} trips={trips} guides={guides} />
     </main>
   );
 }

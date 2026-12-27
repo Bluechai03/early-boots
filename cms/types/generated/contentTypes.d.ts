@@ -543,12 +543,6 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
         },
         number
       >;
-    firstHikeText: Schema.Attribute.Text & Schema.Attribute.Required;
-    firstHikeTitle: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 60;
-      }>;
     headline: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
@@ -573,6 +567,17 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
         number
       >;
     publishedAt: Schema.Attribute.DateTime;
+    sections: Schema.Attribute.DynamicZone<
+      [
+        'section.hikes',
+        'section.dates',
+        'section.photos',
+        'section.morning',
+        'section.questions',
+        'section.guides',
+        'section.text',
+      ]
+    >;
     seo: Schema.Attribute.Component<'shared.seo', false> &
       Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;

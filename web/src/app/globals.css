@@ -6,6 +6,9 @@
   --green: #2d7a3a;
   --ink: #16211f;
   --sand: #ddd3bf;
+  --card: #fff;
+  --hover: #f5f0e4;
+  --quiet: #5d625c;
   --level: var(--green);
 }
 
@@ -59,7 +62,7 @@ h1 {
 }
 
 h2 {
-  font-size: clamp(2.625rem, 5.9vw, 5.1875rem);
+  font-size: clamp(2.375rem, 4vw, 3.75rem);
 }
 
 a {
@@ -73,12 +76,17 @@ a {
 }
 
 .wrap {
-  width: min(80rem, 100% - 2.5rem);
+  width: min(100rem, 100% - clamp(2.5rem, 5vw, 6rem));
   margin-inline: auto;
 }
 
 .section {
-  padding-block: clamp(3.75rem, 8vw, 6.875rem);
+  padding-block: clamp(3rem, 5vw, 5rem);
+}
+
+/* Two sections on the same background need only one gap between them. */
+.section.wrap + .section.wrap {
+  padding-top: 0;
 }
 
 .teal {
@@ -92,6 +100,12 @@ a {
 
 .sun {
   background: var(--sun);
+}
+
+/* A band with a map picture behind it. */
+.terrain {
+  position: relative;
+  isolation: isolate;
 }
 
 .button {
@@ -136,6 +150,10 @@ a {
   text-decoration: none;
 }
 
+.site-header svg {
+  height: 2.75rem;
+}
+
 .site-header a:hover {
   text-decoration: underline;
 }
@@ -149,7 +167,13 @@ a {
 
 .site-footer > div {
   display: grid;
-  gap: 0.625rem;
+  gap: 0.625rem 3rem;
+}
+
+@media (min-width: 60rem) {
+  .site-footer > div {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .site-footer p {

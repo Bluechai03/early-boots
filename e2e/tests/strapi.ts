@@ -14,8 +14,10 @@ export function asShown(date: string) {
 }
 
 type Trip = { documentId: string; title: string; slug: string };
+type Section = { __component: string; photo?: object; [field: string]: unknown };
 type Departure = { date: string; isFull?: boolean };
 
+const HOMEPAGE = `${process.env.STRAPI_URL}/content-manager/single-types/api::homepage.homepage`;
 const TRIPS = `${process.env.STRAPI_URL}/content-manager/collection-types/api::trip.trip`;
 
 /** Changes content the way the Strapi editor does, without clicking through it. */
@@ -76,6 +78,39 @@ class Strapi {
     expect(response.ok(), await response.text()).toBe(true);
   }
 
+  async homepageSections(): Promise<Section[]> {
+    return (await this.read(HOMEPAGE)).sections;
+  }
+
+  async publishSections(sections: Section[]) {
+    const response = await this.request.post(`${HOMEPAGE}/actions/publish`, {
+      headers: this.headers,
+      data: { sections },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+  }
+
+  /** Saves sections without publishing them. */
+  async saveSections(sections: Section[]) {
+    const response = await this.request.put(HOMEPAGE, { headers: this.headers, data: { sections } });
+    expect(response.ok(), await response.text()).toBe(true);
+  }
+
+  /** Puts sections back after they were removed. Strapi needs them as new ones, with the hike linked again. */
+  async restoreSections(sections: Section[]) {
+    const { documentId } = await this.findTrip("Wadi Shawka Dam loop");
+    const withoutIds = (rows: unknown) => (rows as Section[]).map((row) => ({ ...row, id: undefined }));
+    await this.publishSections(
+      sections.map((section) => {
+        const copy: Section = { ...section, id: undefined };
+        if (copy.trip) copy.trip = { connect: [{ documentId }] };
+        if (copy.photo) copy.photo = { ...copy.photo, id: undefined };
+        for (const list of ["photos", "questions", "bring"]) if (copy[list]) copy[list] = withoutIds(copy[list]);
+        return copy;
+      }),
+    );
+  }
+
   /** The name Strapi shows for every field of our own content, next to its name in the code. */
   async fieldNames() {
     const names: { code: string; shown: string }[] = [];
@@ -110,6 +145,8 @@ type Fixtures = {
   strapi: Strapi;
   /** Publishes a trip that is removed when the test ends. */
   publishTrip: Strapi["publishTrip"];
+  /** Changes the homepage sections, which are put back when the test ends. */
+  changeSections: (change: (sections: Section[]) => Section[]) => Promise<void>;
 };
 
 export const test = base.extend<Fixtures, { editorToken: string }>({
@@ -139,6 +176,11 @@ export const test = base.extend<Fixtures, { editorToken: string }>({
       return published;
     });
     for (const trip of made) await strapi.remove(trip);
+  },
+  changeSections: async ({ strapi }, use) => {
+    const before = await strapi.homepageSections();
+    await use(async (change) => strapi.publishSections(change(before)));
+    await strapi.restoreSections(before);
   },
 });
 
