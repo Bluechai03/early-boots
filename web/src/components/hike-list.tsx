@@ -23,15 +23,28 @@ export function HikeList({ trips }: { trips: Trip[] }) {
 
   return (
     <>
-      <div className={styles.filters} role="group" aria-label="Show one level">
-        {CHOICES.map((choice) => (
-          <button key={choice} type="button" aria-pressed={choice === level} onClick={() => choose(choice)}>
-            {choice}
-          </button>
-        ))}
-      </div>
+      {trips.length > 0 && (
+        <div className={styles.filters} role="group" aria-label="Show one level">
+          {CHOICES.map((choice) => (
+            <button key={choice} type="button" aria-pressed={choice === level} onClick={() => choose(choice)}>
+              {choice}
+            </button>
+          ))}
+        </div>
+      )}
 
-      {shown.length === 0 && <p>There are no dates here yet. We add new ones every month.</p>}
+      <div role="status">
+        {shown.length === 0 && (
+          <div className={styles.empty}>
+            <p>There are no dates here yet. We add new ones every month.</p>
+            {trips.length > 0 && (
+              <button type="button" className="button" onClick={() => choose(ALL)}>
+                Show all hikes
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       <ul className={styles.list}>
         {shown.map((trip) => (

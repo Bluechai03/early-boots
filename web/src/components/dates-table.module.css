@@ -24,13 +24,11 @@
   background: var(--hover);
 }
 
-.dates a:hover strong {
-  text-decoration: underline;
-}
-
 .dates strong {
   grid-row: 1;
-  font: 800 1.25rem / 1.2 var(--font-head);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.2em;
+  font: 800 var(--text-l) / 1.2 var(--font-head);
 }
 
 .level {
@@ -40,7 +38,7 @@
 
 .price {
   justify-self: end;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dates [data-full="true"],
@@ -68,6 +66,11 @@
   }
 
   .dates strong {
-    font-size: 1.0625rem;
+    font-size: var(--text-m);
+  }
+
+  /* "Sunday 10 January, 6:30 am" fits on one line. */
+  .dates a > :first-child {
+    font-size: var(--text-s);
   }
 }

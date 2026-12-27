@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Aleo, Source_Sans_3 } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HikesLink } from "@/components/hikes-link";
 import { Logo } from "@/components/logo";
 import { PreviewBanner } from "@/components/preview-banner";
+import { fonts } from "@/lib/fonts";
 import { getHomepage } from "@/lib/strapi";
 import "./globals.css";
 import "./transitions.css";
-
-const body = Source_Sans_3({ variable: "--font-body", subsets: ["latin"] });
-const head = Aleo({ variable: "--font-head", subsets: ["latin"], weight: "800" });
 
 export const metadata: Metadata = {
   title: { default: "Early Boots", template: "%s | Early Boots" },
@@ -31,7 +28,7 @@ async function SectionLinks() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${body.variable} ${head.variable}`} data-scroll-behavior="smooth">
+    <html lang="en" className={fonts} data-scroll-behavior="smooth">
       <body>
         <div className="top">
           <Suspense>

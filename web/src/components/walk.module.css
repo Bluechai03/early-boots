@@ -22,7 +22,7 @@
 .map text {
   fill: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .readout {
@@ -57,7 +57,7 @@
 
 .readout strong {
   display: block;
-  font: 800 2rem / 1.1 var(--font-head);
+  font: 800 var(--text-xl) / 1.1 var(--font-head);
 }
 
 .chart {
@@ -126,7 +126,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding-top: 0.5rem;
-  font-size: 1.0625rem;
+  font-size: var(--text-s);
   font-weight: 600;
 }
 
@@ -155,13 +155,13 @@
 
 .stops b {
   color: var(--sun);
-  font: 800 1.625rem / 1.1 var(--font-head);
+  font: 800 var(--text-xl) / 1.1 var(--font-head);
   white-space: nowrap;
 }
 
 .stops strong {
   display: block;
-  font-size: 1.25rem;
+  font-size: var(--text-l);
   line-height: 1.25;
 }
 

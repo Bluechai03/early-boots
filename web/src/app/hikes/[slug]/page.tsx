@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 import { DateBar } from "@/components/date-bar";
+import { Facts } from "@/components/facts";
 import { HikeCard } from "@/components/hike-card";
 import { PackingList } from "@/components/packing-list";
 import { HERO_SIZES, Picture } from "@/components/picture";
@@ -26,10 +27,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function HikePage({ params }: Props) {
   return (
     <main>
-      <Suspense fallback={<p className="wrap page">Loading the hike…</p>}>
+      <Suspense fallback={<Loading />}>
         <Hike params={params} />
       </Suspense>
     </main>
+  );
+}
+
+/** The top of a hike page, for the moment before a hike that isn't saved yet arrives. */
+function Loading() {
+  return (
+    <div className={styles.header}>
+      <div className={styles.photo} />
+      <div className="wrap">
+        <p className={styles.title}>Loading the hike…</p>
+      </div>
+    </div>
   );
 }
 
@@ -52,35 +65,28 @@ async function Hike({ params }: Pick<Props, "params">) {
             <p>{place(trip)}</p>
             <h1>{trip.title}</h1>
             <p>
-              {next && `${longDate(next.date)}, ${clock(trip.startTime)}. `}
-              <span>{next?.isFull ? "Full" : `AED ${trip.priceAed}`}</span>
+              {next && `${longDate(next.date)}, ${clock(trip.startTime)}${next.isFull ? " (full)" : ""}. `}
+              <span>
+                <b>AED {trip.priceAed}</b> per person
+              </span>
             </p>
+            {next && (
+              <a href="#dates" className={`${styles.toDates} button`}>
+                See dates
+              </a>
+            )}
           </div>
         </div>
       </header>
 
-      <section className={styles.facts} aria-label="In short">
-        <ul className="wrap">
-          <li>
-            <strong>{trip.level}</strong> level
-          </li>
-          <li>
-            <strong>{kilometres(km)}</strong> distance
-          </li>
-          <li>
-            <strong>{metres(highest)}</strong> highest point
-          </li>
-          <li>
-            <strong>{trip.hours} h</strong> time
-          </li>
-          <li>
-            <strong>{clock(trip.startTime)}</strong> start
-          </li>
-          <li>
-            <strong>AED {trip.priceAed}</strong> for each person
-          </li>
-        </ul>
-      </section>
+      <Facts
+        facts={[
+          { value: trip.level, label: "level" },
+          { value: kilometres(km), label: "distance" },
+          { value: metres(highest), label: "highest point" },
+          { value: `${trip.hours} h`, label: "time" },
+        ]}
+      />
 
       <section className={`${styles.about} section wrap`} aria-label="About this hike">
         <div>
@@ -101,7 +107,7 @@ async function Hike({ params }: Pick<Props, "params">) {
           </aside>
         </div>
         {trip.photos.length > 0 && (
-          <Prints photos={trip.photos} className={styles.prints} sizes="(min-width: 60rem) 26rem, 64vw" />
+          <Prints photos={trip.photos} sizes="(min-width: 60rem) 26rem, 64vw" />
         )}
       </section>
 
@@ -148,7 +154,7 @@ async function Hike({ params }: Pick<Props, "params">) {
       {next && (
         <DateBar
           date={longDate(next.date)}
-          price={next.isFull ? "Full" : `AED ${trip.priceAed}`}
+          price={`AED ${trip.priceAed}${next.isFull ? ", full" : ""}`}
           datesId="dates"
         />
       )}

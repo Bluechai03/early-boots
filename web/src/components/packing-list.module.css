@@ -16,11 +16,11 @@
 .list strong {
   display: block;
   margin-top: 0.625rem;
-  font-size: 1.3125rem;
+  font-size: var(--text-l);
 }
 
 .list span {
-  font-size: 1.0625rem;
+  font-size: var(--text-s);
 }
 
 @media (min-width: 44rem) {

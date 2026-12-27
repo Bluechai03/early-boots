@@ -16,7 +16,7 @@ export default async function Credits() {
 
   return (
     <main className={`${styles.credits} wrap page`}>
-      <h1>Credits</h1>
+      <h1>Photo and map credits</h1>
       <h2>Photos</h2>
       <ul>
         {[...credited.values()].map((photo) => (

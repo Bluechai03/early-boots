@@ -36,11 +36,11 @@
 .morning b {
   grid-row: span 2;
   color: var(--sun);
-  font: 800 1.5rem / 1.2 var(--font-head);
+  font: 800 var(--text-xl) / 1.2 var(--font-head);
   white-space: nowrap;
 }
 
 .morning strong {
-  font-size: 1.3125rem;
+  font-size: var(--text-l);
   line-height: 1.3;
 }

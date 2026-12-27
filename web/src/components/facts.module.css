@@ -1,0 +1,23 @@
+.facts {
+  background: var(--level);
+  color: #fff;
+}
+
+.facts ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  padding: 1.25rem 0;
+  list-style: none;
+}
+
+.facts strong {
+  display: block;
+  font: 800 var(--title-s) / 1.1 var(--font-head);
+}
+
+@media (min-width: 44rem) {
+  .facts ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

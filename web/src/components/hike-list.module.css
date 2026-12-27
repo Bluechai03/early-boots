@@ -21,6 +21,12 @@
   color: #fff;
 }
 
+.empty {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
 .list {
   display: grid;
   gap: 1.75rem;
@@ -61,6 +67,6 @@
   .list > li > a > :nth-child(2) {
     width: 9rem;
     height: 9rem;
-    top: 16rem;
+    top: 13.75rem;
   }
 }

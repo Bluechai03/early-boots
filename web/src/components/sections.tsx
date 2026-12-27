@@ -68,7 +68,7 @@ function One({ section, announcement, trips, guides }: Content & { section: Sect
               <Morning trip={trip} />
             </div>
             {trip.photos.length > 0 && (
-              <Prints photos={trip.photos} className={styles.prints} sizes="(min-width: 60rem) 34rem, 60vw" />
+              <Prints photos={trip.photos} sizes="(min-width: 60rem) 34rem, 60vw" />
             )}
           </div>
         </section>
@@ -138,13 +138,13 @@ function One({ section, announcement, trips, guides }: Content & { section: Sect
   }
 }
 
-/** Links to the hikes someone leads, in the colour of each level. */
+/** Links to the hikes someone leads. */
 function Leads({ trips }: { trips: Trip[] }) {
   if (trips.length === 0) return null;
   return (
     <p className={styles.leads}>
       {trips.map((trip) => (
-        <Link key={trip.documentId} href={`/hikes/${trip.slug}`} data-level={trip.level}>
+        <Link key={trip.documentId} href={`/hikes/${trip.slug}`}>
           {trip.title}
         </Link>
       ))}

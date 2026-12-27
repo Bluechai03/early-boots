@@ -110,7 +110,7 @@ test("a new question goes from Strapi to the homepage", async ({ page, context }
   await page.addLocatorHandler(page.getByRole("button", { name: "Skip" }), (skip) => skip.click());
   await page.goto(`${process.env.STRAPI_URL}/admin/content-manager/single-types/api::homepage.homepage`);
   await page.getByRole("button", { name: /Common questions.*Your first hike/ }).click();
-  await page.getByRole("button", { name: "How big is the group?", exact: true }).click();
+  await page.getByRole("button", { name: "Is there water on the way?", exact: true }).click();
   await page.getByLabel("Question", { exact: false }).last().fill("Can I bring my dog?");
   await page.getByRole("textbox", { name: "Answer" }).fill("No.\n\nThe rocks are hot.");
 

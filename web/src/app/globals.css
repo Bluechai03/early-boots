@@ -10,6 +10,16 @@
   --hover: #f5f0e4;
   --quiet: #5d625c;
   --level: var(--green);
+
+  --text-s: 1rem;
+  --text-m: 1.125rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.5rem;
+  --title-s: clamp(1.75rem, 2.4vw, 2.25rem);
+  --title-m: clamp(2rem, 3.4vw, 3rem);
+  --title-l: clamp(2.4375rem, 4.5vw, 4.1875rem);
+
+  --top-bar: 3.75rem;
 }
 
 [data-level="Easy"] {
@@ -36,14 +46,14 @@
 
 html {
   background: var(--sand);
-  scroll-padding-top: 5.25rem;
+  scroll-padding-top: calc(var(--top-bar) + 1.5rem);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
-  font-size: 1.125rem;
+  font-size: var(--text-m);
   line-height: 1.5;
   overflow-x: clip;
 }
@@ -58,11 +68,16 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(2.4375rem, 4.5vw, 4.1875rem);
+  font-size: var(--title-l);
 }
 
 h2 {
-  font-size: clamp(2.375rem, 4vw, 3.75rem);
+  font-size: var(--title-m);
+}
+
+b,
+strong {
+  font-weight: 600;
 }
 
 a {
@@ -73,6 +88,11 @@ a {
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* Keeps the footer below the first screen, so it doesn't jump while a page loads. */
+main {
+  min-height: calc(100svh - var(--top-bar));
 }
 
 .wrap {
@@ -117,6 +137,10 @@ a {
   color: #fff;
   font-weight: 600;
   text-decoration: none;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
 }
 
 .button:hover {
@@ -162,7 +186,7 @@ a {
   padding-block: 3rem;
   background: var(--ink);
   color: #e9e2d3;
-  font-size: 1rem;
+  font-size: var(--text-s);
 }
 
 .site-footer > div {
@@ -193,6 +217,7 @@ a {
 
 .page {
   display: grid;
+  align-content: start;
   gap: 1.25rem;
   justify-items: start;
   padding-block: 5rem;

@@ -1,6 +1,6 @@
 .header {
   position: relative;
-  padding-top: clamp(20.5rem, 46vw, 37.5rem);
+  padding-top: clamp(15rem, 100svh - 34rem, 37.5rem);
 }
 
 .photo {
@@ -14,19 +14,17 @@
 
 .title {
   position: relative;
-  max-width: 45rem;
+  max-width: 54rem;
   padding: 1.25rem 1.5rem 1.5rem;
   background: var(--sun);
 }
 
 .title h1 {
-  margin-block: 0.375rem 0.875rem;
-  font-size: clamp(2.8125rem, 6.7vw, 6.1875rem);
-  line-height: 1.05;
+  margin-block: 0.375rem 0.75rem;
 }
 
 .title p {
-  font-size: 1.25rem;
+  font-size: var(--text-l);
   font-weight: 600;
 }
 
@@ -34,26 +32,15 @@
   white-space: nowrap;
 }
 
-.facts {
-  background: var(--level);
-  color: #fff;
+/* On a phone this button is in the bar at the bottom of the screen. */
+.toDates {
+  margin-top: 1rem;
 }
 
-.facts ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 0;
-  list-style: none;
-}
-
-.facts li {
-  padding-block: 1.125rem;
-  font-weight: 500;
-}
-
-.facts strong {
-  display: block;
-  font: 800 clamp(1.75rem, 2.7vw, 2.75rem) / 1.1 var(--font-head);
+@media (max-width: 43.99rem) {
+  .toDates {
+    display: none;
+  }
 }
 
 .about {
@@ -63,45 +50,15 @@
 
 .summary {
   max-width: 30em;
-  font-size: clamp(1.5rem, 2.3vw, 2rem);
-  font-weight: 500;
+  font-size: var(--text-xl);
   line-height: 1.35;
 }
 
 .description {
   max-width: 44em;
   margin-top: 1.125rem;
-  font-size: 1.25rem;
+  font-size: var(--text-l);
   white-space: pre-line;
-}
-
-.prints {
-  min-height: 27rem;
-}
-
-.prints figure:nth-child(1) {
-  top: 0;
-  left: 0;
-  width: 64%;
-  rotate: -3deg;
-}
-
-.prints figure:nth-child(2) {
-  top: 34%;
-  right: 0;
-  width: 50%;
-  rotate: 3deg;
-}
-
-.prints figure:nth-child(2) > div {
-  aspect-ratio: 1;
-}
-
-.prints figure:nth-child(3) {
-  bottom: 0;
-  left: 1%;
-  width: 45%;
-  rotate: 1.5deg;
 }
 
 .plan {
@@ -110,13 +67,13 @@
 }
 
 .plan h2 {
-  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-size: var(--title-s);
 }
 
 .plan section > p {
   max-width: 40em;
   margin-top: 1.25rem;
-  font-size: 1.25rem;
+  font-size: var(--text-l);
 }
 
 .dates {
@@ -124,6 +81,10 @@
   margin-top: 2rem;
   padding: 1.625rem 1.5rem;
   background: var(--card);
+}
+
+.dates h2 {
+  font-size: var(--title-s);
 }
 
 .dates ul {
@@ -139,13 +100,13 @@
   gap: 0.875rem;
   padding-block: 0.875rem;
   border-top: 3px solid var(--ink);
-  font-size: 1.25rem;
+  font-size: var(--text-l);
   font-weight: 600;
 }
 
 .dates li[data-full="true"] {
   color: var(--quiet);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .dates > p {
@@ -160,7 +121,7 @@
 
 .guide h3 {
   margin-top: 1.25rem;
-  font-size: 1.75rem;
+  font-size: var(--text-xl);
 }
 
 .plan .guide > p {
@@ -173,7 +134,7 @@
   grid-auto-flow: column;
   gap: 1.25rem;
   margin-inline: -1.25rem;
-    overflow-x: auto;
+  overflow-x: auto;
   scroll-padding-inline: 1.25rem;
   scroll-snap-type: x mandatory;
   margin-top: 1.75rem;
@@ -185,26 +146,9 @@
   scroll-snap-align: start;
 }
 
-@media (min-width: 44rem) {
-  .facts ul {
-    grid-template-columns: repeat(6, auto);
-    justify-content: space-between;
-    gap: 1.875rem;
-  }
-
-  .facts li {
-    padding-block: 1.75rem;
-  }
-}
-
 @media (min-width: 60rem) {
-  .about:has(.prints) {
+  .about:has(figure) {
     grid-template-columns: 1fr 1.05fr;
-    align-items: center;
-  }
-
-  .prints {
-    min-height: 40rem;
   }
 
   .plan {
@@ -219,8 +163,4 @@
     padding: 0;
     overflow: visible;
   }
-}
-
-.dates h2 {
-  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
 }

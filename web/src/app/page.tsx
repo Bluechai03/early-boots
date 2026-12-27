@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Facts } from "@/components/facts";
 import { MapPicture } from "@/components/map-picture";
 import { Prints } from "@/components/prints";
 import { RouteLine } from "@/components/route-line";
@@ -38,15 +39,9 @@ export default async function Home() {
       </section>
 
       {homepage.facts.length > 0 && (
-        <section className={styles.facts} aria-label="In short">
-          <ul className="wrap">
-            {homepage.facts.map(({ id, value, label }) => (
-              <li key={id}>
-                <strong>{value}</strong> {label}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className={styles.facts}>
+          <Facts facts={homepage.facts} />
+        </div>
       )}
 
       <Sections sections={homepage.sections} announcement={homepage.announcement} trips={trips} guides={guides} />
@@ -62,8 +57,7 @@ function HeroMap({ trip }: { trip?: Trip }) {
       className={styles.map}
       viewBox={`0 0 ${image.width} ${image.height}`}
       preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label={`Map of the ${trip.title} route`}
+      aria-hidden="true"
     >
       <MapPicture image={image} shownAt={960} />
       <RouteLine points={linePoints(trip.map)} width={9} />

@@ -41,7 +41,7 @@ export function HikeCard({ trip, sizes }: { trip: Trip; sizes: string }) {
       </ViewTransition>
       {trip.map && <MiniMap map={trip.map} />}
       <div className={styles.name}>
-        <p>{next && longDate(next.date)}</p>
+        <p>{next && `${longDate(next.date)}${next.isFull ? " (full)" : ""}`}</p>
         <h3>{trip.title}</h3>
       </div>
       <div className={styles.facts}>
@@ -55,7 +55,7 @@ export function HikeCard({ trip, sizes }: { trip: Trip; sizes: string }) {
           <span>
             {clock(trip.startTime)}, about {trip.hours} h
           </span>
-          <span>{next?.isFull ? "Full" : `AED ${trip.priceAed}`}</span>
+          <span>AED {trip.priceAed}</span>
         </p>
         {others > 0 && <p className={styles.others}>{others === 1 ? "1 more date" : `${others} more dates`}</p>}
       </div>

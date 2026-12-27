@@ -5,9 +5,9 @@ const path = require('node:path');
 const { createStrapi, compileStrapi } = require('@strapi/strapi');
 
 const guides = [
-  { name: 'Salma Rahal', slug: 'salma-rahal', bio: 'Salma leads our easy hikes. She knows the local plants and walks at the back of the group.' },
-  { name: 'Joel Mercado', slug: 'joel-mercado', bio: 'Joel leads our moderate hikes. He carries extra water for the group.' },
-  { name: 'Tariq Noor', slug: 'tariq-noor', bio: 'Tariq leads our hard hikes. Ask him if you’re not sure a hike is right for you.' },
+  { name: 'Salma Rahal', slug: 'salma-rahal', bio: 'She knows the local plants and walks at the back of the group.' },
+  { name: 'Joel Mercado', slug: 'joel-mercado', bio: 'He carries extra water for the group.' },
+  { name: 'Tariq Noor', slug: 'tariq-noor', bio: 'Ask him if you’re not sure a hike is right for you.' },
 ];
 
 const samples = path.resolve(__dirname, '../sample-content');
@@ -107,7 +107,7 @@ function weekendDate({ in: weeks, day }) {
 const homepage = {
   announcement: 'We add new dates every month',
   headline: 'Small guided hikes in the UAE mountains',
-  intro: 'We hike in the Hajar Mountains on weekend mornings, from October to March. A guide leads every group and brings first aid and coffee.',
+  intro: 'We hike in the Hajar Mountains on weekend mornings. A guide leads every group and brings first aid and coffee.',
   photos: ['pools', 'path', 'people', 'peak'],
   facts: [
     { value: '4 routes', label: 'from easy to hard' },
@@ -132,9 +132,8 @@ const homepage = {
       questions: [
         { question: 'I have never hiked. Can I come?', answer: 'Yes. Choose an easy hike. The guide stays with the group the whole way.' },
         { question: 'How do I get to the start?', answer: 'You drive to the meeting point. It is on the page of every hike.' },
-        { question: 'Is there water on the way?', answer: 'No. Bring 3 litres for each person.' },
+        { question: 'Is there water on the way?', answer: 'No, so carry enough from the start.' },
         { question: 'What happens if it rains?', answer: 'We cancel the hike if heavy rain is expected, because a wadi can flood.' },
-        { question: 'How big is the group?', answer: 'Fewer than 12 people.' },
       ],
       bringTitle: 'What to bring',
       bring: usualThings,

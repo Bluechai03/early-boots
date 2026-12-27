@@ -22,6 +22,26 @@ test("past dates are hidden and full dates are marked", async ({ page, publishTr
   }).toPass();
 });
 
+test("a full hike still shows its price", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator("#hikes").getByRole("link", { name: "Al Rabi hill" });
+  await expect(card).toContainText("(full)");
+  await expect(card).toContainText("AED 120");
+  await card.click();
+  const header = page.locator("article header");
+  await expect(header).toContainText("(full)");
+  await expect(header).toContainText("AED 120 per person");
+});
+
+test("a laptop shows the date, price and level of a hike without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/hikes/wadi-shawka-dam-loop");
+  await expect(page.getByText("AED 150 per person")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("region", { name: "In short" })).toBeInViewport({ ratio: 1 });
+  await page.locator("article header").getByRole("link", { name: "See dates" }).click();
+  await expect(page.getByRole("complementary", { name: "Dates" })).toBeInViewport({ ratio: 1 });
+});
+
 test("the level filter shows only matching hikes", async ({ page }) => {
   await page.goto("/");
   const hikes = page.locator("#hikes").getByRole("link");
@@ -47,6 +67,9 @@ test("a level with no dates says so", async ({ page, strapi }) => {
       await page.getByRole("button", { name: "Hard" }).click();
       await expect(page.getByText("There are no dates here yet.")).toBeVisible({ timeout: 1000 });
     }).toPass();
+    await page.getByRole("button", { name: "Show all hikes" }).click();
+    await expect(page.locator("#hikes").getByRole("link").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
   } finally {
     await strapi.republish(onlyHardTrip);
   }
