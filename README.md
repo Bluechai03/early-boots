@@ -2,6 +2,10 @@
 
 A demo website for a made-up hiking company, built with Next.js and Strapi. The team can change the trips, dates, guides and homepage in Strapi without a developer. The company, its guides, dates and prices are made up. The routes and photos are of real places in the UAE.
 
+Open the demo: https://early-boots.vercel.app
+
+I decide what to build and what to leave out, and I test it. Claude Code writes much of the code.
+
 ![The homepage, with four hikes as 3D block maps](docs/screenshots/homepage.jpg)
 
 ![A hike page, with the group on the map and the height chart below it](docs/screenshots/hike-page.jpg)
