@@ -1,230 +1,349 @@
-:root {
-  --teal: #0c5a5c;
-  --sun: #ffc414;
-  --red: #d9391a;
-  --blue: #1f5fbf;
-  --green: #2d7a3a;
-  --ink: #16211f;
-  --sand: #ddd3bf;
-  --card: #fff;
-  --hover: #f5f0e4;
-  --quiet: #5d625c;
-  --level: var(--green);
+/* Every colour and size on the site comes from here.
+   The styles of a component always win from these, because these are in a layer. */
+@layer base {
+  :root {
+    --night: #22093a;
+    --yellow: #ffdc2e;
+    --pink: #c21f83;
+    --quiet: #d9cbe6;
 
-  --text-s: 1rem;
-  --text-m: 1.125rem;
-  --text-l: 1.25rem;
-  --text-xl: 1.5rem;
-  --title-s: clamp(1.75rem, 2.4vw, 2.25rem);
-  --title-m: clamp(2rem, 3.4vw, 3rem);
-  --title-l: clamp(2.4375rem, 4.5vw, 4.1875rem);
+    --line: 3px solid var(--night);
+    --round-small: 6px;
+    --round: 12px;
+    --round-large: 18px;
 
-  --top-bar: 3.75rem;
-}
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 48px;
 
-[data-level="Easy"] {
-  --level: var(--green);
-}
+    --text-small: 14px;
+    --text: 17px;
+    --text-lead: 20px;
+    --title-s: 24px;
+    --title-m: clamp(32px, 3.2vw, 44px);
+    --title-l: clamp(44px, 4.6vw, 64px);
 
-[data-level="Moderate"] {
-  --level: var(--blue);
-}
-
-[data-level="Hard"] {
-  --level: var(--red);
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-* {
-  margin: 0;
-}
-
-html {
-  background: var(--sand);
-  scroll-padding-top: calc(var(--top-bar) + 1.5rem);
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  color: var(--ink);
-  font-family: var(--font-body), sans-serif;
-  font-size: var(--text-m);
-  line-height: 1.5;
-  overflow-x: clip;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-head), serif;
-  font-weight: 800;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-h1 {
-  font-size: var(--title-l);
-}
-
-h2 {
-  font-size: var(--title-m);
-}
-
-b,
-strong {
-  font-weight: 600;
-}
-
-a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-}
-
-:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* Keeps the footer below the first screen, so it doesn't jump while a page loads. */
-main {
-  min-height: calc(100svh - var(--top-bar));
-}
-
-.wrap {
-  width: min(100rem, 100% - clamp(2.5rem, 5vw, 6rem));
-  margin-inline: auto;
-}
-
-.section {
-  padding-block: clamp(3rem, 5vw, 5rem);
-}
-
-/* Two sections on the same background need only one gap between them. */
-.section.wrap + .section.wrap {
-  padding-top: 0;
-}
-
-.teal {
-  background: var(--teal);
-  color: #fff;
-}
-
-.teal :focus-visible {
-  outline-color: var(--sun);
-}
-
-.sun {
-  background: var(--sun);
-}
-
-/* A band with a map picture behind it. */
-.terrain {
-  position: relative;
-  isolation: isolate;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  padding-inline: 1.25rem;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-  border: 0;
-  font-family: inherit;
-  font-size: inherit;
-  cursor: pointer;
-}
-
-.button:hover {
-  background: #000;
-}
-
-.top {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-}
-
-.site-header > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.5rem;
-}
-
-.site-header nav {
-  display: flex;
-  gap: 1.5rem;
-}
-
-.site-header a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.site-header svg {
-  height: 2.75rem;
-}
-
-.site-header a:hover {
-  text-decoration: underline;
-}
-
-.site-footer {
-  padding-block: 3rem;
-  background: var(--ink);
-  color: #e9e2d3;
-  font-size: var(--text-s);
-}
-
-.site-footer > div {
-  display: grid;
-  gap: 0.625rem 3rem;
-}
-
-@media (min-width: 60rem) {
-  .site-footer > div {
-    grid-template-columns: repeat(3, 1fr);
+    /* The space beside the content, for parts that fill the whole screen. */
+    --edge: max(18px, (100vw - 1240px) / 2);
+    /* The demo strip and the header together. */
+    --top: 108px;
   }
-}
 
-.site-footer p {
-  max-width: 46rem;
-}
-
-.site-footer :focus-visible {
-  outline-color: var(--sun);
-}
-
-/* Leaves room for the bar with the next date, which covers the bottom of a phone. */
-@media (max-width: 43.99rem) {
-  main:has(#dates) + .site-footer {
-    padding-bottom: 7rem;
+  @media (min-width: 900px) {
+    :root {
+      --top: 116px;
+    }
   }
-}
 
-.page {
-  display: grid;
-  align-content: start;
-  gap: 1.25rem;
-  justify-items: start;
-  padding-block: 5rem;
-}
+  @media (max-width: 371px) {
+    :root {
+      --title-m: 28px;
+      --title-l: 38px;
+    }
+  }
 
-@media (prefers-reduced-motion: no-preference) {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+    min-width: 0;
+  }
+
   html {
-    scroll-behavior: smooth;
+    background: var(--night);
+    scroll-padding-top: var(--space-3);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    color: var(--night);
+    font: 400 var(--text) / 1.5 var(--font-body), system-ui, sans-serif;
+    overflow-x: clip;
+  }
+
+  img,
+  svg,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  b,
+  dt {
+    font-weight: 600;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-head), Impact, sans-serif;
+    font-weight: 400;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--title-l);
+  }
+
+  h2 {
+    font-size: var(--title-m);
+  }
+
+  h3 {
+    font-size: var(--title-s);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 4px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 8px var(--night);
+  }
+
+  .wrap {
+    width: min(1240px, 100% - 36px);
+    margin-inline: auto;
+  }
+
+  /* The bright bands under the map. */
+  main section:not(:first-child) {
+    padding-block: 40px;
+    border-top: var(--line);
+  }
+
+  main section:not(:first-child) .wrap > h2 {
+    margin-bottom: var(--space-4);
+  }
+
+  /* Keeps the footer below the first screen, so it doesn't jump while a page loads. */
+  main {
+    min-height: calc(100svh - var(--top));
+    background: #fff;
+  }
+
+  /* White is a choice, yellow is the main action, and dark is what's chosen. */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    border: var(--line);
+    border-radius: var(--round);
+    background: #fff;
+    color: var(--night);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .button.main {
+    background: var(--yellow);
+    box-shadow: 0 4px 0 var(--night);
+  }
+
+  .button.main:focus-visible {
+    box-shadow: 0 0 0 8px var(--night);
+  }
+
+  .button.main:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--night);
+  }
+
+  .button[aria-pressed="true"] {
+    background: var(--night);
+    color: #fff;
+  }
+
+  @media (hover: hover) {
+    .button:hover:enabled:not([aria-pressed="true"]),
+    a.button:hover {
+      background: #f1e8f7;
+    }
+
+    .button.main:hover:enabled,
+    a.button.main:hover {
+      background: #ffe872;
+    }
+  }
+
+  .full {
+    color: var(--pink);
+    font-weight: 600;
+  }
+
+  input[type="range"] {
+    display: block;
+    width: calc(100% + 34px);
+    height: 44px;
+    margin: 0 -17px;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  input::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 4px;
+    background: #ffffff70;
+  }
+
+  input::-moz-range-track {
+    height: 8px;
+    border-radius: 4px;
+    background: #ffffff70;
+  }
+
+  input::-webkit-slider-thumb {
+    width: 34px;
+    height: 34px;
+    margin-top: -13px;
+    -webkit-appearance: none;
+    border: 4px solid var(--night);
+    border-radius: var(--round);
+    background: var(--yellow);
+    box-shadow: 0 0 0 3px #fff;
+  }
+
+  input::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 4px solid var(--night);
+    border-radius: var(--round);
+    background: var(--yellow);
+    box-shadow: 0 0 0 3px #fff;
+  }
+
+  .site-header {
+    background: var(--night);
+    color: #fff;
+  }
+
+  .site-header > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+
+  .site-header a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-header div > a {
+    gap: var(--space-2);
+    min-height: 48px;
+    font: 400 var(--title-s) / 1.05 var(--font-head), Impact, sans-serif;
+  }
+
+  .site-header svg {
+    width: auto;
+    height: 44px;
+    overflow: visible;
+  }
+
+  .site-header nav {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .site-header nav[data-back="true"] a:first-child::before {
+    margin-right: 6px;
+    content: "←" / "";
+    font: 600 22px/1 system-ui, sans-serif;
+  }
+
+  @media (max-width: 619px) {
+    .site-header nav[data-back="true"] a:not(:first-child) {
+      display: none;
+    }
+  }
+
+  .site-footer {
+    padding-block: var(--space-5) 40px;
+    border-top: var(--line);
+    color: var(--quiet);
+    font-size: var(--text-small);
+  }
+
+  .site-footer > div {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* A page with only words. */
+  .page {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-4);
+    width: auto;
+    padding: var(--space-6) var(--edge);
+  }
+
+  @media (min-width: 900px) {
+    main section:not(:first-child) {
+      padding-block: 56px;
+    }
+
+    main section:not(:first-child) .wrap > h2 {
+      margin-bottom: var(--space-5);
+    }
+
+    .site-header > div {
+      padding-block: var(--space-3);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .button.main {
+      transition: transform 0.12s;
+    }
   }
 }

@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { getHomepage, getTrips, type Photo } from "@/lib/strapi";
+import { getTrips, type Photo } from "@/lib/strapi";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Photo and map credits" };
 
 export default async function Credits() {
-  const [homepage, trips] = await Promise.all([getHomepage(), getTrips()]);
-  const sectionPhotos = homepage.sections.flatMap((section) => {
-    if (section.__component === "section.photos") return section.photos;
-    return section.__component === "section.guides" && section.photo ? [section.photo] : [];
-  });
-  const photos = [...trips.flatMap(({ photo, photos }) => (photo ? [photo, ...photos] : photos)), ...homepage.photos, ...sectionPhotos];
+  const trips = await getTrips();
+  const photos = trips.flatMap(({ photo, photos }) => (photo ? [photo, ...photos] : photos));
   // The same photo can be used in more than one place.
   const credited = new Map(photos.filter(({ credit }) => credit).map((photo) => [photo.credit, photo]));
 

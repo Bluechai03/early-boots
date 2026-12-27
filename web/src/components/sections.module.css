@@ -1,163 +1,90 @@
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 2rem;
+.hikes {
+  background: var(--yellow);
 }
 
-.heading > p {
-  font-size: var(--text-l);
-}
-
-.compare {
-  display: grid;
-  gap: 1.75rem;
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem;
-  background: var(--card);
-}
-
-.panel h2,
-.know h2 {
-  margin-bottom: 1rem;
-  font-size: var(--title-s);
-}
-
-.morning {
-  display: grid;
-  gap: 2.5rem 4rem;
-}
-
-.morning h2 + p {
-  margin-block: 0.75rem 1.75rem;
-  font-size: var(--text-l);
-}
-
-.know {
-  display: grid;
-  gap: 2.5rem 4rem;
-}
-
-.know > .panel {
-  align-self: start;
-}
-
-.know > div:first-child > p {
-  margin-bottom: 1.5rem;
-  font-size: var(--text-l);
-}
-
-.know details {
-  border-top: 3px solid var(--ink);
-}
-
-.know details:last-child {
-  border-bottom: 3px solid var(--ink);
-}
-
-.know summary {
-  padding-block: 0.875rem;
-  font-size: var(--text-l);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.know details p,
-.text p {
-  white-space: pre-line;
-}
-
-.know details p {
-  padding-bottom: 1rem;
-  font-size: var(--text-l);
-}
-
-.leads {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-}
-
-.text {
-  display: grid;
-  gap: 1rem 4rem;
-}
-
-.text p {
-  max-width: 40em;
-  font-size: var(--text-l);
-}
-
-.team {
-  display: grid;
-}
-
-.people {
-  position: relative;
-  min-height: 20rem;
-}
-
-.names {
-  padding: 2.5rem 1.25rem;
+.climbs {
+  background: #3a1266;
+  color: #fff;
 }
 
 .guides {
+  background: var(--pink);
+  color: #fff;
+}
+
+.guides ul {
   display: grid;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-  padding: 0;
-  list-style: none;
+  gap: var(--space-5);
 }
 
 .guides li {
-  padding-top: 0.875rem;
-  border-top: 4px solid var(--ink);
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: start;
+  gap: var(--space-4);
 }
 
-.guides h3 {
-  margin-bottom: 0.25rem;
-  font-size: var(--text-xl);
+.guides li a {
+  display: flex;
+  justify-content: start;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
 }
 
-.leads a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
+.words {
+  background: #ede4f5;
+}
+
+.words p {
+  max-width: 44rem;
+  white-space: pre-line;
+}
+
+.words details {
+  max-width: 44rem;
+  border-top: 2px solid var(--night);
+}
+
+.words details:last-child {
+  border-bottom: 2px solid var(--night);
+}
+
+.words summary {
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
   font-weight: 600;
 }
 
-.leads a:hover {
-  text-decoration-thickness: 3px;
+.words summary::after {
+  content: "+" / "";
+  font-size: var(--title-s);
+  line-height: 1;
 }
 
-@media (min-width: 60rem) {
-  .compare {
-    grid-template-columns: 1.4fr 1fr;
+.words [open] summary::after {
+  content: "−" / "";
+}
+
+.words details p {
+  padding-bottom: var(--space-4);
+}
+
+@media (min-width: 620px) {
+  .guides ul {
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  .panel {
-    padding: 2rem;
+  .guides li {
+    grid-template-columns: 48px 1fr;
+    gap: var(--space-2);
   }
+}
 
-  .morning:has(figure) {
-    grid-template-columns: 1fr 1.25fr;
-  }
-
-  .know:has(.panel),
-  .text {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .team:has(.people) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .names {
-    padding: clamp(3rem, 5vw, 5rem) max(2.5vw, 50vw - 50rem) clamp(3rem, 5vw, 5rem) clamp(2rem, 4vw, 4rem);
+@media (min-width: 900px) {
+  .guides li {
+    grid-template-columns: 72px 1fr;
+    gap: var(--space-4);
   }
 }

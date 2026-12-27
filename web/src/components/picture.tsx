@@ -1,13 +1,10 @@
 import Image from "next/image";
 import type { StrapiImage } from "@/lib/strapi";
 
-/** How wide the large photo on a hike page is. The cards load the same file early. */
-export const HERO_SIZES = "100vw";
-
-type Props = { image: StrapiImage; sizes: string; className?: string; alt?: string; first?: boolean };
+type Props = { image: StrapiImage; sizes: string; className?: string; alt?: string };
 
 /** A photo from Strapi that fills its box and keeps the important part in view. */
-export function Picture({ image, sizes, className, alt, first }: Props) {
+export function Picture({ image, sizes, className, alt }: Props) {
   const { x, y } = image.focalPoint ?? { x: 50, y: 50 };
   return (
     <Image
@@ -19,12 +16,7 @@ export function Picture({ image, sizes, className, alt, first }: Props) {
       style={{
         objectFit: "cover",
         objectPosition: `${x}% ${y}%`,
-        // A tiny copy that shows until a large photo arrives.
-        ...(first && image.formats?.thumbnail && {
-          background: `url(${image.formats.thumbnail.url}) ${x}% ${y}% / cover`,
-        }),
       }}
-      {...(first && { loading: "eager", fetchPriority: "high" })}
     />
   );
 }

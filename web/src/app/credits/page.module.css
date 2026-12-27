@@ -1,12 +1,13 @@
 .credits h2 {
-  margin-top: 1.5rem;
-  font-size: var(--text-xl);
+  margin-top: var(--space-4);
+  font-size: var(--title-s);
 }
 
 .credits ul {
   display: grid;
-  gap: 0.5rem;
-  padding-left: 1.25rem;
+  gap: var(--space-2);
+  padding-left: 20px;
+  list-style: disc;
 }
 
 .credits p {

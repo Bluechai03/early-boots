@@ -20,28 +20,28 @@ const contentTypes: Partial<Record<UID.ContentType, Settings>> = {
       area: ['Area', 'The nearest town or mountain, such as Khor Fakkan.'],
       photo: 'Main photo',
       photos: 'More photos',
-      summary: ['Short summary', 'One sentence. Search results show it too.'],
-      description: 'Full description',
+      summary: ['Short summary', 'One or two sentences. Search results show them too.'],
       startTime: ['Start time', 'The time people meet, in UAE time.'],
       hours: ['Length in hours', 'Use a point for half hours, such as 3.5.'],
       priceAed: ['Price in AED', 'For each person.'],
+      groupSize: ['Places in a group', 'Up to 11, not counting the guide.'],
       meetingPoint: 'Meeting point',
+      included: ['Included in the price', 'One thing on each line.'],
+      notIncluded: ['Not included', 'One thing on each line.'],
       whatToBring: 'What to bring',
       guide: 'Guide',
       departures: ['Dates', 'A date leaves the website by itself on the day of the hike.'],
+      map: ['3D map', 'Heights and a route made outside Strapi. Ask a developer to make one for a new hike.'],
       elevation: [
         'Heights along the route',
-        'Add points from the start to the end. The website draws the height chart and works out the distance from them.',
+        'Used when the hike has no 3D map. Add points from the start to the end, and the website draws the height chart from them.',
       ],
-      map: 'Map',
-      stops: ['Stops along the route', 'Places to know about, such as the highest point.'],
     },
   },
   'api::guide.guide': {
     fields: {
       name: 'Name',
       slug: [WEB_ADDRESS, 'Made from the name. The website doesn’t use it yet.'],
-      bio: ['About this guide', 'One or two sentences.'],
       photo: ['Photo', 'The website doesn’t show it yet.'],
       trips: 'Hikes this guide leads',
     },
@@ -49,12 +49,10 @@ const contentTypes: Partial<Record<UID.ContentType, Settings>> = {
   'api::homepage.homepage': {
     row: 'headline',
     fields: {
-      announcement: ['Announcement', 'A short line above the list of hikes. Leave it empty to hide it.'],
       headline: 'Headline',
-      intro: 'Introduction',
-      photos: ['Photos at the top', 'A phone shows only the first 2.'],
-      facts: ['Short facts', 'Shown under the photos at the top.'],
-      sections: ['Sections', 'Everything below the short facts. Add, remove or drag them into another order.'],
+      choicesTitle: 'Question above the buttons',
+      choices: ['Kinds of hike', 'Buttons that each suggest one hike. The first one is chosen when the page opens.'],
+      sections: ['Sections', 'Everything below the maps. Add, remove or drag them into another order.'],
       seo: 'Search and sharing',
     },
   },
@@ -63,7 +61,7 @@ const contentTypes: Partial<Record<UID.ContentType, Settings>> = {
 const components: Partial<Record<UID.Component, Settings>> = {
   'trip.departure': {
     row: 'date',
-    fields: { date: ['Date', 'The day of the hike.'], isFull: 'This date is full' },
+    fields: { date: ['Date', 'The day of the hike.'], going: ['People going', 'When this reaches the places in a group, the date shows as full.'] },
   },
   'trip.elevation-point': {
     row: 'km',
@@ -72,47 +70,35 @@ const components: Partial<Record<UID.Component, Settings>> = {
       metres: ['Height, in metres', 'Height above the sea.'],
     },
   },
-  'trip.stop': {
-    row: 'title',
-    fields: { km: ['Distance from the start, in km', 'Use a point, such as 1.6.'], title: 'Name', text: 'Short text' },
-  },
   'trip.item': {
     row: 'name',
     fields: { picture: 'Picture', name: 'Name', note: 'Short note' },
   },
   'trip.map': {
+    fields: { terrain: ['Map data', 'Made outside Strapi. Ask a developer before you change it.'] },
+  },
+  'homepage.choice': {
+    row: 'label',
     fields: {
-      image: 'Map picture',
-      line: ['Route on the map', 'A list of points made outside Strapi. Ask a developer before you change it.'],
+      picture: 'Picture',
+      label: 'Words on the button',
+      trip: ['Hike', 'The button is hidden while this hike has no dates.'],
+      reason: ['Why this hike', 'One or two short sentences.'],
     },
   },
   'section.hikes': {
     row: 'title',
     fields: { title: ['Title', 'The website shows this section once, even if you add it twice.'] },
   },
-  'section.dates': {
+  'section.climbs': {
     row: 'title',
-    fields: { title: 'Title of the list of dates', climbsTitle: 'Title of the drawings of the climbs' },
-  },
-  'section.photos': {
-    fields: { photos: ['Photos', 'About 6 fill a wide screen. On a phone people swipe through them.'] },
-  },
-  'section.morning': {
-    row: 'title',
-    fields: {
-      title: 'Title',
-      text: 'Short text',
-      trip: ['Hike', 'Choose a hike with stops. The times come from its start time and length.'],
-    },
+    fields: { title: 'Title' },
   },
   'section.questions': {
     row: 'title',
     fields: {
       title: 'Title',
-      text: 'Short text',
       questions: 'Questions',
-      bringTitle: 'Title of the packing list',
-      bring: ['What to bring', 'Leave it empty to show only the questions.'],
     },
   },
   'section.question': {
@@ -123,7 +109,6 @@ const components: Partial<Record<UID.Component, Settings>> = {
     row: 'title',
     fields: {
       title: ['Title', 'The website shows this section once, even if you add it twice.'],
-      photo: ['Photo', 'A photo of a group on a hike.'],
     },
   },
   'section.text': {
@@ -138,10 +123,6 @@ const components: Partial<Record<UID.Component, Settings>> = {
       credit: ['Credit', 'Who took the photo, and the licence.'],
       creditUrl: ['Link for the credit', 'It has to start with https://'],
     },
-  },
-  'shared.fact': {
-    row: 'value',
-    fields: { value: ['Large words', 'Such as “4 routes”.'], label: ['Small words under them', 'Such as “from easy to hard”.'] },
   },
   'shared.seo': {
     fields: {

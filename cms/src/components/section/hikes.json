@@ -1,6 +1,6 @@
 {
   "collectionName": "components_section_hikes",
-  "info": { "displayName": "Next hikes", "icon": "walk", "description": "A card for every hike that has a date, with buttons to pick a level" },
+  "info": { "displayName": "Next hikes", "icon": "walk", "description": "A card for every hike that has a date" },
   "options": {},
   "attributes": {
     "title": { "type": "string", "required": true, "maxLength": 60 }

@@ -1,9 +1,15 @@
 {
   "collectionName": "components_trip_maps",
-  "info": { "displayName": "Map", "icon": "pinMap", "description": "A map picture and the route drawn on it" },
+  "info": {
+    "displayName": "3D map",
+    "icon": "pinMap",
+    "description": "The heights of the ground and the route across it"
+  },
   "options": {},
   "attributes": {
-    "image": { "type": "media", "multiple": false, "required": true, "allowedTypes": ["images"] },
-    "line": { "type": "json", "required": true }
+    "terrain": {
+      "type": "json",
+      "required": true
+    }
   }
 }

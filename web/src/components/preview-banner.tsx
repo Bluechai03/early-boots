@@ -15,7 +15,7 @@ export async function PreviewBanner() {
     <aside className={styles.banner} aria-label="Preview">
       <p>You’re previewing unpublished changes.</p>
       <form action={exitPreview}>
-        <button type="submit">Exit preview</button>
+        <button type="submit" className="button">Exit preview</button>
       </form>
     </aside>
   );

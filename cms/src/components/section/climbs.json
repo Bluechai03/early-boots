@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_section_climbs",
+  "info": {
+    "displayName": "Compare the climbs",
+    "icon": "chartCircle",
+    "description": "The height chart of every hike, drawn at the same scale"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    }
+  }
+}

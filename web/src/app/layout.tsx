@@ -1,66 +1,55 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { HikesLink } from "@/components/hikes-link";
+import { Demo } from "@/components/demo";
 import { Logo } from "@/components/logo";
 import { PreviewBanner } from "@/components/preview-banner";
+import { SiteLinks } from "@/components/site-links";
 import { fonts } from "@/lib/fonts";
 import { getHomepage } from "@/lib/strapi";
 import "./globals.css";
-import "./transitions.css";
 
 export const metadata: Metadata = {
   title: { default: "Early Boots", template: "%s | Early Boots" },
   robots: { index: false },
 };
 
-/** Links to the hikes and the guides, for as long as the homepage has those sections. */
+/** The links follow the homepage: a section that an editor removes has no link. */
 async function SectionLinks() {
   const { sections } = await getHomepage();
   const has = (type: string) => sections.some(({ __component }) => __component === type);
-  return (
-    <>
-      {has("section.hikes") && <HikesLink />}
-      {has("section.guides") && <Link href="/#guides">Guides</Link>}
-    </>
-  );
+  return <SiteLinks hikes={has("section.hikes")} guides={has("section.guides")} />;
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={fonts} data-scroll-behavior="smooth">
       <body>
-        <div className="top">
-          <Suspense>
-            <PreviewBanner />
-          </Suspense>
-          <header className="site-header teal">
-            <div className="wrap">
-              <Link href="/">
-                <Logo />
-              </Link>
-              <nav aria-label="Main">
-                <Suspense>
-                  <SectionLinks />
-                </Suspense>
-              </nav>
-            </div>
-          </header>
-        </div>
+        <Suspense>
+          <PreviewBanner />
+        </Suspense>
+        <Demo />
+        <header className="site-header">
+          <div className="wrap">
+            <Link href="/">
+              <Logo />
+            </Link>
+            <Suspense>
+              <SectionLinks />
+            </Suspense>
+          </div>
+        </header>
         {children}
         <footer className="site-footer">
           <div className="wrap">
             <p>
-              Early Boots is a made-up company. Its guides, dates and prices are made up too, so you can’t book here. The
-              places are real.
+              Walking times and sunlight are close, not exact. Don’t use these maps to find your way on a hike.
             </p>
             <p>
-              Maps: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Don’t use them to
-              find your way on a hike.
+              Routes: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Heights:
+              Copernicus. <Link href="/credits">Photo and map credits</Link>
             </p>
-            <p>
-              A demo by Anna M, built with Next.js and Strapi. <Link href="/credits">Photo and map credits</Link>
-            </p>
+            <p>A demo by Anna M, built with Next.js and Strapi.</p>
           </div>
         </footer>
       </body>

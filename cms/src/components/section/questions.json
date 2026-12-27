@@ -1,12 +1,21 @@
 {
   "collectionName": "components_section_questions",
-  "info": { "displayName": "Common questions", "icon": "question", "description": "Questions and answers, with a list of what to bring" },
+  "info": {
+    "displayName": "Common questions",
+    "icon": "question",
+    "description": "Questions and answers"
+  },
   "options": {},
   "attributes": {
-    "title": { "type": "string", "required": true, "maxLength": 60 },
-    "text": { "type": "text", "maxLength": 500 },
-    "questions": { "type": "component", "component": "section.question", "repeatable": true },
-    "bringTitle": { "type": "string", "maxLength": 60 },
-    "bring": { "type": "component", "component": "trip.item", "repeatable": true }
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "questions": {
+      "type": "component",
+      "component": "section.question",
+      "repeatable": true
+    }
   }
 }

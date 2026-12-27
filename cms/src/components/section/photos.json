@@ -1,8 +1,0 @@
-{
-  "collectionName": "components_section_photos",
-  "info": { "displayName": "Row of photos", "icon": "picture", "description": "Photos from one edge of the screen to the other" },
-  "options": {},
-  "attributes": {
-    "photos": { "type": "component", "component": "shared.photo", "repeatable": true, "max": 6, "required": true, "min": 1 }
-  }
-}
