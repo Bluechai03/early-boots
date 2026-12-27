@@ -9,7 +9,7 @@ export type Camera = { x: number; y: number; scale: number; turn: number; dim: n
 
 export type Person = { x: number; y: number; facing: number; colours: Float32Array };
 
-export type Frame = {
+type Frame = {
   cameras: Map<string, Camera>;
   /** The colours before and after a change, and how far the change is, from 0 to 1. */
   from: MapColours;

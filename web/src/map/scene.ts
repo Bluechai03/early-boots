@@ -5,7 +5,7 @@ import { Land } from "./land";
 import { type Camera, type MapColours, type Person, project, Renderer } from "./renderer";
 import type { Sun } from "./sun";
 
-export type MappedHike = { slug: string; terrain: Terrain; steps: Step[] };
+type MappedHike = { slug: string; terrain: Terrain; steps: Step[] };
 
 /** All the maps next to each other, with one of them picked out, or one hike with its group. */
 export type View =

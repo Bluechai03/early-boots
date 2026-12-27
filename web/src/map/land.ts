@@ -4,7 +4,7 @@ import type { Sun } from "./sun";
 /** The edges of the map stand this many blocks above nothing. */
 const BASE = 3;
 /** Marks a block that isn't on the route. */
-export const OFF_ROUTE = 255;
+const OFF_ROUTE = 255;
 
 /** The ground of one hike as a grid of blocks, north at the top. */
 export class Land {

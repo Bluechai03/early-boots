@@ -5,7 +5,7 @@ import { readTerrain, type Step, stepsFromHeights, type Terrain } from "./route"
 
 export type Guide = { documentId: string; name: string; slug: string };
 
-export type ElevationPoint = { km: number; metres: number };
+type ElevationPoint = { km: number; metres: number };
 
 export type StrapiImage = {
   url: string;
