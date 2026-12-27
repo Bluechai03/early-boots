@@ -1,7 +1,7 @@
 /** The colours of a block person. */
 export type Outfit = { hat: string; shirt: string; bag: string; trousers: string; skin: string };
 
-export const SKINS = ["#6f4527", "#a9683f", "#c98d5e", "#e0ac7c", "#f3cfa8"];
+const SKINS = ["#6f4527", "#a9683f", "#c98d5e", "#e0ac7c", "#f3cfa8"];
 
 /** The colours people can choose for their own hiker, with the name a screen reader says. */
 export const CHOICES = {

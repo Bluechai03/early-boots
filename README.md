@@ -2,6 +2,12 @@
 
 A demo website for a made-up hiking company, built with Next.js and Strapi. The team can change the trips, dates, guides and homepage in Strapi without a developer. The company, its guides, dates and prices are made up. The routes and photos are of real places in the UAE.
 
+![The homepage, with four hikes as 3D block maps](docs/screenshots/homepage.jpg)
+
+![A hike page, with the group on the map and the height chart below it](docs/screenshots/hike-page.jpg)
+
+![The same hike in Strapi, where an editor changes its price, places and meeting point](docs/screenshots/strapi.jpg)
+
 ## What it shows
 
 - **Content that links together.** Each trip has a guide and a list of dates, so every detail is edited in one place.

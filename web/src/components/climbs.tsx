@@ -7,7 +7,7 @@ import styles from "./climbs.module.css";
 const COLOURS = ["#ffdc2e", "#ff7fb0", "#ff5a3c", "#35c3e8", "#7fd6a3", "#ff8a3c"];
 const [WIDTH, HEIGHT] = [1000, 400];
 
-export type Climb = { slug: string; title: string; steps: Step[] };
+type Climb = { slug: string; title: string; steps: Step[] };
 
 /** How far up someone is after a number of km, or nothing when they have finished. */
 function climbedAfter(steps: Step[], km: number) {
