@@ -6,12 +6,16 @@ A demo website for a made-up hiking company, built with Next.js and Strapi. The 
 
 - **Content that links together.** Each trip has a guide and a list of dates, so every detail is edited in one place.
 - **Dates that look after themselves.** A hike leaves the website on the day it happens. Nobody has to delete it.
-- **Routes drawn from content.** Editors enter heights along the route and the stops worth knowing. The site draws the height chart and works out the distance. A hike can also have a map, and moving along the chart moves a dot on it.
-- **A homepage built from sections.** Editors add, remove and reorder the parts below the headline: hikes, dates, photos, one morning, common questions, guides and text. The links at the top follow the sections that are there.
+- **Hikes as 3D maps.** Each hike is a small block map made from real heights. Visitors turn it, zoom in and move a group along the route, with the time, the height and the sunlight for that place. It uses WebGL without a library, and draws only when something changes. Without 3D, the height chart and the words still work.
+- **Routes drawn from content.** A hike without a 3D map gets its height chart from the heights an editor types in.
+- **Groups and places.** Editors enter how many people are going. The website works out the places left and the price, and marks full dates.
+- **A homepage built from sections.** Editors choose the kinds of hike that visitors can pick, and add, remove and reorder the parts below the maps: hikes, climbs, guides, common questions and text. The links at the top follow the sections that are there.
 - **An editor in plain words.** Every field in Strapi has a clear name, and the ones that are easy to get wrong have a hint. A closed row shows its date, distance or question.
 - **Preview before publishing.** "Open preview" in Strapi shows unpublished changes on the real page.
 - **Fast pages that stay current.** Pages are cached, and publishing in Strapi refreshes them.
 - **Limited access.** The website reads Strapi with a read-only token that stays on the server.
+
+What visitors choose (their hiker, packed things, map colours and kind of hike) stays in their own browser.
 
 ## Run it
 
@@ -38,21 +42,22 @@ In `e2e`, run `npm install` and `npx playwright install chromium` once, then `np
 - `cms/config/admin.ts`: which page each preview opens
 - `cms/src/components/section`: the homepage sections. `web/src/components/sections.tsx` shows them
 - `web/src/lib/strapi.ts`: every read from Strapi
-- `web/src/app/globals.css`: the colours. The fonts are set in `web/src/app/layout.tsx`
-- `cms/sample-content`: the sample photos, maps and routes
+- `web/src/map`: the 3D maps. `scene.ts` decides what is shown, `renderer.ts` draws it, and `sun.ts` works out the light
+- `web/src/app/globals.css`: the colours and sizes. The fonts are set in `web/src/lib/fonts.ts`
+- `cms/sample-content`: the sample photos, 3D maps and routes
 - `e2e/tests`: the browser checks
 - `web/src/app/api`: the preview and refresh addresses that Strapi calls
 
 ## Known limits
 
-- It isn't online yet, and you can't book a hike.
-- A map needs a picture and a line of points made outside Strapi. A hike without one still works.
-- The maps are for the demo. Don't use them to find your way on a hike.
+- It isn't online yet, and you can't book a hike. The Book button says that nothing was booked. A real site would ask for a name and phone number there.
+- The heights and route of a 3D map are a JSON file made outside Strapi. `cms/sample-content/terrain` has four examples. A hike without one still works.
+- Walking times and sunlight are close, not exact. The maps are for the demo, so don't use them to find your way on a hike.
 - An address for a hike that doesn't exist shows the "can't find that page" message but answers with status 200, because the page has started streaming. Next.js marks it as not to be indexed.
 - Guide photos can be added in Strapi but aren't shown on the site yet.
 
 ## Credits
 
-Photo credits are in `cms/sample-content/photos.json` and on the website's credits page. Most photos are CC BY-SA 4.0 from Wikimedia Commons, resized. One is from Pexels.
+Photo credits are in `cms/sample-content/photos.json` and on the website's credits page. They are all CC BY-SA 4.0 from Wikimedia Commons, resized.
 
 Map data is © OpenStreetMap contributors. Heights are from Copernicus GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.

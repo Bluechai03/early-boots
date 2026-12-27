@@ -1,0 +1,512 @@
+/* The top of the homepage and of each hike page. On a phone the parts are below each other; on a computer the map fills
+   the whole box and the rest lies on top of it. */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.view {
+  position: relative;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.canvas canvas:active {
+  cursor: grabbing;
+}
+
+/* Homepage */
+.home .view {
+  height: 600px;
+  margin-top: var(--space-2);
+}
+
+.intro {
+  position: relative;
+  z-index: 4;
+  padding: var(--space-3) 18px 0;
+  color: #fff;
+}
+
+.intro > p {
+  margin-top: var(--space-2);
+}
+
+.intro h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-lead);
+}
+
+.choices {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline: -18px;
+  padding: var(--space-1) 18px var(--space-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.choices button {
+  flex: none;
+  justify-content: start;
+  gap: var(--space-2);
+  /* The third one is cut off, which shows that there are more. */
+  min-width: calc((100vw - 34px) / 2.3);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.choices svg {
+  flex: none;
+  width: 28px;
+}
+
+.answer {
+  display: grid;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--round);
+  background: #22093ad9;
+}
+
+.answer > div {
+  display: grid;
+  grid-area: 1 / 1;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-1);
+  visibility: hidden;
+}
+
+.answer > [data-shown="true"] {
+  visibility: visible;
+}
+
+.answer a {
+  margin-block: var(--space-2) var(--space-1);
+}
+
+/* Labels on the map. They stay hidden until the map says where they go. */
+.tags > * {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  min-height: 44px;
+  font-size: var(--text-small);
+  line-height: 1.3;
+  visibility: hidden;
+}
+
+.tag {
+  display: block;
+  max-width: 180px;
+  padding: var(--space-1) var(--space-3);
+  font-weight: 400;
+}
+
+.tag b {
+  display: block;
+}
+
+.pin {
+  min-width: 44px;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.pin::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 3px;
+  height: 20px;
+  margin-left: -1.5px;
+  background: var(--night);
+  content: "";
+}
+
+.pin[data-below="true"]::after {
+  top: auto;
+  bottom: 100%;
+}
+
+.legend {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 270px;
+  color: #fff;
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.legend i {
+  flex: 1;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: var(--round-small);
+}
+
+/* Without 3D, the homepage keeps its links to the hikes. */
+[data-flat="true"] :is(.canvas, .tools, .legend, .pin) {
+  display: none;
+}
+
+.home .view[data-flat="true"] {
+  height: auto;
+  padding: 0 18px var(--space-5);
+}
+
+.home [data-flat="true"] .tags {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.home [data-flat="true"] .tag {
+  position: static;
+  transform: none !important;
+  max-width: none;
+  visibility: visible;
+}
+
+.hike .view[data-flat="true"] {
+  display: grid;
+  place-items: center;
+}
+
+.message {
+  padding: var(--space-4);
+  border-radius: var(--round);
+  background: #fff;
+}
+
+/* Hike page */
+.hike::before {
+  position: absolute;
+  inset: 0 0 40%;
+  opacity: var(--stars);
+  background-image: radial-gradient(#fff 1.2px, #0000 1.6px), radial-gradient(#fff 1px, #0000 1.4px);
+  background-position: 13px 9px, 40px 33px;
+  background-size: 97px 83px, 61px 71px;
+  content: "";
+  pointer-events: none;
+}
+
+.hike .view {
+  height: min(108vw, 58svh);
+  min-height: 340px;
+}
+
+.tools {
+  position: absolute;
+  z-index: 4;
+  top: 6px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.tools > * {
+  display: flex;
+  pointer-events: auto;
+}
+
+.colours button {
+  flex: none;
+  min-height: 44px;
+  margin-left: -3px;
+  padding: 0 6px;
+  border-radius: 0;
+  font-size: var(--text-small);
+}
+
+.colours button:first-child {
+  margin-left: 0;
+  border-radius: var(--round) 0 0 var(--round);
+}
+
+.colours button:last-child {
+  border-radius: 0 var(--round) var(--round) 0;
+}
+
+.turn {
+  gap: var(--space-1);
+}
+
+.turn button {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.turn svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hike .legend {
+  top: 54px;
+  left: 12px;
+  padding: 0 var(--space-2);
+  border-radius: var(--round-small);
+  background: #fff;
+  color: var(--night);
+}
+
+.hike .legend i {
+  border: 0;
+}
+
+.route {
+  position: relative;
+  z-index: 4;
+  padding: var(--space-3) 18px var(--space-4);
+  background: var(--night);
+  color: #fff;
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: 5em 4.1em 6.6em 1fr;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+}
+
+.readout b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart {
+  position: relative;
+  height: 104px;
+  margin: var(--space-2) 0 32px;
+}
+
+.chart svg {
+  width: 100%;
+  height: 100%;
+}
+
+.chart input {
+  position: absolute;
+  bottom: -22px;
+  left: 0;
+}
+
+.hill {
+  fill: #7a3aa8;
+}
+
+.walked {
+  fill: var(--yellow);
+}
+
+.steepest {
+  fill: none;
+  stroke: #ff5a3c;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.here {
+  fill: #fff;
+}
+
+.jumps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.jumps button {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border-color: #fff;
+  font-size: var(--text-small);
+}
+
+.play::before {
+  margin-right: var(--space-2);
+  border: solid #0000;
+  border-width: 7px 0 7px 11px;
+  border-left-color: currentColor;
+  content: "";
+}
+
+.play[aria-pressed="true"]::before {
+  width: 11px;
+  height: 13px;
+  border: 0;
+  background: currentColor;
+}
+
+@media (max-width: 371px) {
+  .tools {
+    flex-wrap: wrap;
+  }
+
+  .readout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hike .legend {
+    top: 102px;
+  }
+}
+
+@media (min-width: 620px) {
+  .choices {
+    flex-wrap: wrap;
+  }
+
+  .choices button {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .stage {
+    height: clamp(620px, calc(100svh - var(--top)), 820px);
+  }
+
+  .home .view,
+  .hike .view {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .intro {
+    width: min(37vw + max(0px, (100vw - 1240px) / 2), 44vw);
+    padding: var(--space-3) 0 0 var(--edge);
+    pointer-events: none;
+  }
+
+  .intro > * {
+    max-width: 420px;
+    pointer-events: auto;
+  }
+
+  .intro h1 {
+    max-width: none;
+  }
+
+  .intro h2 {
+    margin-top: var(--space-5);
+    font-size: var(--title-s);
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    padding: 0 0 var(--space-3);
+    overflow: visible;
+  }
+
+  .tag {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .legend,
+  .hike .legend {
+    top: var(--space-4);
+    right: var(--edge);
+    left: auto;
+  }
+
+  .tools {
+    top: var(--space-4);
+    right: var(--edge);
+    left: auto;
+  }
+
+  .hike .legend {
+    top: 68px;
+  }
+
+  .route {
+    position: absolute;
+    right: var(--edge);
+    bottom: 18px;
+    left: calc(var(--edge) + 396px);
+    padding: var(--space-3) 20px var(--space-4);
+    border-radius: var(--round-large);
+  }
+
+  .readout {
+    font-size: var(--text);
+  }
+
+  .chart {
+    height: 88px;
+  }
+
+  /* Without 3D, the links sit where the maps would be. */
+  .home .view[data-flat="true"] {
+    inset: 80px var(--edge) auto 50%;
+    height: auto;
+    padding: 0;
+  }
+
+  .hike .view[data-flat="true"] {
+    left: calc(var(--edge) + 396px);
+    bottom: 300px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .home {
+    height: clamp(720px, calc(100svh - var(--top)), 820px);
+  }
+
+  .choices button {
+    gap: var(--space-1);
+    padding: 0 var(--space-1);
+    font-size: var(--text-small);
+  }
+
+  .route {
+    left: calc(var(--edge) + 356px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .jumps {
+    display: flex;
+  }
+
+  .jumps button {
+    padding: 0 var(--space-4);
+  }
+}

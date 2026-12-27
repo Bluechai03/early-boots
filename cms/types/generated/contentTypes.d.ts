@@ -492,11 +492,6 @@ export interface ApiGuideGuide extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    bio: Schema.Attribute.Text &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 280;
-      }>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -529,29 +524,24 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    announcement: Schema.Attribute.String &
+    choices: Schema.Attribute.Component<'homepage.choice', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 5;
+        },
+        number
+      >;
+    choicesTitle: Schema.Attribute.String &
       Schema.Attribute.SetMinMaxLength<{
-        maxLength: 120;
+        maxLength: 60;
       }>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    facts: Schema.Attribute.Component<'shared.fact', true> &
-      Schema.Attribute.SetMinMax<
-        {
-          max: 4;
-        },
-        number
-      >;
     headline: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 80;
-      }>;
-    intro: Schema.Attribute.Text &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 280;
       }>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -559,22 +549,13 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
       'api::homepage.homepage'
     > &
       Schema.Attribute.Private;
-    photos: Schema.Attribute.Component<'shared.photo', true> &
-      Schema.Attribute.SetMinMax<
-        {
-          max: 4;
-        },
-        number
-      >;
     publishedAt: Schema.Attribute.DateTime;
     sections: Schema.Attribute.DynamicZone<
       [
         'section.hikes',
-        'section.dates',
-        'section.photos',
-        'section.morning',
-        'section.questions',
+        'section.climbs',
         'section.guides',
+        'section.questions',
         'section.text',
       ]
     >;
@@ -606,19 +587,21 @@ export interface ApiTripTrip extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     departures: Schema.Attribute.Component<'trip.departure', true>;
-    description: Schema.Attribute.Text & Schema.Attribute.Required;
-    elevation: Schema.Attribute.Component<'trip.elevation-point', true> &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetMinMax<
-        {
-          min: 2;
-        },
-        number
-      >;
+    elevation: Schema.Attribute.Component<'trip.elevation-point', true>;
     emirate: Schema.Attribute.Enumeration<
       ['Ras Al Khaimah', 'Fujairah', 'Sharjah', 'Dubai']
     > &
       Schema.Attribute.Required;
+    groupSize: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 11;
+          min: 1;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<11>;
     guide: Schema.Attribute.Relation<'manyToOne', 'api::guide.guide'>;
     hours: Schema.Attribute.Decimal &
       Schema.Attribute.Required &
@@ -629,6 +612,10 @@ export interface ApiTripTrip extends Struct.CollectionTypeSchema {
         },
         number
       >;
+    included: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
     level: Schema.Attribute.Enumeration<['Easy', 'Moderate', 'Hard']> &
       Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -640,11 +627,15 @@ export interface ApiTripTrip extends Struct.CollectionTypeSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 140;
       }>;
+    notIncluded: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
     photo: Schema.Attribute.Component<'shared.photo', false>;
     photos: Schema.Attribute.Component<'shared.photo', true> &
       Schema.Attribute.SetMinMax<
         {
-          max: 3;
+          max: 4;
         },
         number
       >;
@@ -659,7 +650,6 @@ export interface ApiTripTrip extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
     startTime: Schema.Attribute.Time & Schema.Attribute.Required;
-    stops: Schema.Attribute.Component<'trip.stop', true>;
     summary: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{

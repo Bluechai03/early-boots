@@ -1,10 +1,29 @@
 {
   "collectionName": "components_trip_items",
-  "info": { "displayName": "Thing to bring", "icon": "shirt" },
+  "info": {
+    "displayName": "Thing to bring",
+    "icon": "shirt"
+  },
   "options": {},
   "attributes": {
-    "picture": { "type": "enumeration", "enum": ["Water", "Hat", "Shoes", "Snacks", "Torch"], "required": true },
-    "name": { "type": "string", "required": true, "maxLength": 40 },
-    "note": { "type": "string", "maxLength": 60 }
+    "picture": {
+      "type": "enumeration",
+      "enum": [
+        "Water",
+        "Hat",
+        "Shoes",
+        "Snacks"
+      ],
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 60
+    }
   }
 }

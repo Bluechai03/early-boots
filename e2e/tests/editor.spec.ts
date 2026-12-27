@@ -8,9 +8,9 @@ test("a draft stays off the website until it is published", async ({ page, conte
   const visitor = await (await context.browser()!.newContext()).newPage();
   const livePrice = async () => {
     await visitor.goto(`${process.env.CLIENT_URL}/hikes/${trip.slug}`);
-    return visitor.locator("article header").getByText(/^AED \d+$/).textContent();
+    return visitor.getByRole("button", { name: /^Book for/ }).textContent();
   };
-  expect(await livePrice()).toBe("AED 100");
+  expect(await livePrice()).toBe("Book for AED 100");
 
   await page.goto(editor);
   // Strapi shows a short tour the first time.
@@ -23,16 +23,16 @@ test("a draft stays off the website until it is published", async ({ page, conte
     headers: { Authorization: `Bearer ${process.env.REVALIDATE_SECRET}` },
   });
   expect(refreshed.ok()).toBe(true);
-  expect(await livePrice()).toBe("AED 100");
+  expect(await livePrice()).toBe("Book for AED 100");
 
   await page.getByRole("link", { name: "Open preview" }).click();
   const preview = page.frameLocator("iframe");
   await expect(preview.getByText("You’re previewing unpublished changes.")).toBeVisible();
-  await expect(preview.locator("article header").getByText("AED 175")).toBeVisible();
+  await expect(preview.getByRole("button", { name: "Book for AED 175", includeHidden: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Published document")).toBeVisible();
-  await expect.poll(livePrice).toBe("AED 175");
+  await expect.poll(livePrice).toBe("Book for AED 175");
   await visitor.context().close();
 });
 
@@ -65,19 +65,19 @@ test("the editor uses plain names, and closed rows say what is in them", async (
   await expect(page.getByText("The time people meet, in UAE time.")).toBeVisible();
   await expect(page.getByText("If you change it, old links stop working.")).toBeVisible();
   await expect(page.getByText("A date leaves the website by itself on the day of the hike.")).toBeVisible();
-  await expect(page.getByText("Add points from the start to the end.")).toBeVisible();
+  await expect(page.getByText("Used when the hike has no 3D map.")).toBeVisible();
 
   await expect(page.getByRole("button", { name: date, exact: true })).toBeVisible();
   for (const km of ["0", "2", "4"]) {
     await expect(page.getByRole("button", { name: km, exact: true })).toBeVisible();
   }
   await page.getByRole("button", { name: date, exact: true }).click();
-  await expect(page.getByText("This date is full")).toBeVisible();
+  await expect(page.getByLabel("People going")).toBeVisible();
 
   await page.goto(`${manager}/single-types/api::homepage.homepage`);
   await expect(page.getByLabel("Headline")).toBeVisible();
   // A closed section shows its type and its title.
-  await expect(page.getByRole("button", { name: /Common questions.*Your first hike/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Next hikes.*Next hikes/ })).toBeVisible();
 });
 
 test("every field has a plain name", async ({ strapi }) => {
@@ -94,23 +94,31 @@ test("a new order of homepage sections shows in the preview first", async ({ pag
     await page.addLocatorHandler(page.getByRole("button", { name: "Skip" }), (skip) => skip.click());
     await page.goto(`${process.env.STRAPI_URL}/admin/content-manager/single-types/api::homepage.homepage`);
     await page.getByRole("link", { name: "Open preview" }).click();
-    const firstTitle = page.frameLocator("iframe").getByRole("main").getByRole("heading", { level: 2 }).first();
-    await expect(firstTitle).toHaveText("Your guides");
+    const firstTitle = page.frameLocator("iframe").locator("main > section + section").getByRole("heading", { level: 2 }).first();
+    await expect(firstTitle).toHaveText("Guides");
 
     const visitor = await (await context.browser()!.newContext()).newPage();
     await visitor.goto(process.env.CLIENT_URL!);
-    await expect(visitor.getByRole("main").getByRole("heading", { level: 2 }).first()).toHaveText("Next hikes");
+    await expect(visitor.locator("main > section + section").getByRole("heading", { level: 2 }).first()).toHaveText("Next hikes");
     await visitor.context().close();
   } finally {
     await strapi.saveSections(sections);
   }
 });
 
-test("a new question goes from Strapi to the homepage", async ({ page, context }) => {
+test("a new question goes from Strapi to the homepage", async ({ page, context, changeSections }) => {
+  await changeSections((sections) => [
+    ...sections,
+    {
+      __component: "section.questions",
+      title: "Your first hike",
+      questions: [{ question: "Is there water on the way?", answer: "No." }],
+    },
+  ]);
   await page.addLocatorHandler(page.getByRole("button", { name: "Skip" }), (skip) => skip.click());
   await page.goto(`${process.env.STRAPI_URL}/admin/content-manager/single-types/api::homepage.homepage`);
   await page.getByRole("button", { name: /Common questions.*Your first hike/ }).click();
-  await page.getByRole("button", { name: "How big is the group?", exact: true }).click();
+  await page.getByRole("button", { name: "Is there water on the way?", exact: true }).click();
   await page.getByLabel("Question", { exact: false }).last().fill("Can I bring my dog?");
   await page.getByRole("textbox", { name: "Answer" }).fill("No.\n\nThe rocks are hot.");
 

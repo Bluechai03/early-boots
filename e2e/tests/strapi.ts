@@ -1,4 +1,4 @@
-import { test as base, expect, type APIRequestContext } from "@playwright/test";
+import { test as base, expect, type APIRequestContext, type BrowserContext } from "@playwright/test";
 
 /** A date in the UAE, counted from today, as YYYY-MM-DD. */
 export function daysFromNow(days: number) {
@@ -6,16 +6,21 @@ export function daysFromNow(days: number) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(date);
 }
 
-/** The way the website writes a date, such as "Saturday 2 January". */
-export function asShown(date: string) {
-  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
-    new Date(date),
-  );
+/** The way the website writes a date: "Saturday 2 January", or "Sat 2 Jan" on a button. */
+export function asShown(date: string, length: "long" | "short" = "long") {
+  const options = { weekday: length, day: "numeric", month: length, timeZone: "UTC" } as const;
+  return new Intl.DateTimeFormat("en-GB", options).format(new Date(date)).replace(",", "");
+}
+
+/** Skips the message about the demo, as for someone who has already read it. */
+export async function skipDemoMessage(context: BrowserContext) {
+  await context.addInitScript(() => localStorage.setItem("early-boots-demo-seen", "yes"));
 }
 
 type Trip = { documentId: string; title: string; slug: string };
-type Section = { __component: string; photo?: object; [field: string]: unknown };
-type Departure = { date: string; isFull?: boolean };
+type Section = { __component: string; [field: string]: unknown };
+/** Without a number, nobody is going yet. */
+type Departure = { date: string; going?: number };
 
 const HOMEPAGE = `${process.env.STRAPI_URL}/content-manager/single-types/api::homepage.homepage`;
 const TRIPS = `${process.env.STRAPI_URL}/content-manager/collection-types/api::trip.trip`;
@@ -36,10 +41,11 @@ class Strapi {
         level: "Moderate",
         emirate: "Fujairah",
         summary: "A route made by the browser checks.",
-        description: "This trip is removed when the check ends.",
         startTime: "07:00:00.000",
         hours: 3,
         priceAed: 100,
+        groupSize: 11,
+        included: "A guide\n\nFirst aid",
         meetingPoint: "The car park",
         whatToBring: [{ picture: "Water", name: "Water" }],
         elevation: [
@@ -48,7 +54,7 @@ class Strapi {
           { km: 4, metres: 100 },
         ],
         title: trip.title,
-        departures: trip.departures.map(({ date, isFull = false }) => ({ date, isFull })),
+        departures: trip.departures.map(({ date, going = 0 }) => ({ date, going })),
       },
     });
     expect(response.ok(), await response.text()).toBe(true);
@@ -96,19 +102,9 @@ class Strapi {
     expect(response.ok(), await response.text()).toBe(true);
   }
 
-  /** Puts sections back after they were removed. Strapi needs them as new ones, with the hike linked again. */
+  /** Puts sections back after they were removed. Strapi needs them as new ones, so without their ids. */
   async restoreSections(sections: Section[]) {
-    const { documentId } = await this.findTrip("Wadi Shawka Dam loop");
-    const withoutIds = (rows: unknown) => (rows as Section[]).map((row) => ({ ...row, id: undefined }));
-    await this.publishSections(
-      sections.map((section) => {
-        const copy: Section = { ...section, id: undefined };
-        if (copy.trip) copy.trip = { connect: [{ documentId }] };
-        if (copy.photo) copy.photo = { ...copy.photo, id: undefined };
-        for (const list of ["photos", "questions", "bring"]) if (copy[list]) copy[list] = withoutIds(copy[list]);
-        return copy;
-      }),
-    );
+    await this.publishSections(sections.map((section) => ({ ...section, id: undefined })));
   }
 
   /** The name Strapi shows for every field of our own content, next to its name in the code. */
@@ -142,6 +138,8 @@ class Strapi {
 }
 
 type Fixtures = {
+  /** Turn this off to see the message about the demo. */
+  demoSeen: boolean;
   strapi: Strapi;
   /** Publishes a trip that is removed when the test ends. */
   publishTrip: Strapi["publishTrip"];
@@ -150,6 +148,11 @@ type Fixtures = {
 };
 
 export const test = base.extend<Fixtures, { editorToken: string }>({
+  demoSeen: [true, { option: true }],
+  context: async ({ context, demoSeen }, use) => {
+    if (demoSeen) await skipDemoMessage(context);
+    await use(context);
+  },
   // Strapi limits how often someone can sign in, so each worker does it once.
   editorToken: [
     async ({ playwright }, use) => {

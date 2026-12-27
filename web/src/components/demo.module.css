@@ -1,0 +1,22 @@
+.strip {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) 18px;
+  border: 0;
+  border-bottom: var(--line);
+  background: var(--yellow);
+  color: var(--night);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.strip span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.facts dd {
+  margin: 0 0 var(--space-3);
+}

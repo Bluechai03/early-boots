@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_homepage_choices",
+  "info": {
+    "displayName": "Kind of hike",
+    "icon": "heart",
+    "description": "A button at the top of the homepage that suggests one hike"
+  },
+  "options": {},
+  "attributes": {
+    "picture": {
+      "type": "enumeration",
+      "enum": [
+        "Mountain",
+        "Dam",
+        "Palms",
+        "Boots",
+        "Lake"
+      ],
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 24
+    },
+    "trip": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::trip.trip"
+    },
+    "reason": {
+      "type": "string",
+      "required": true,
+      "maxLength": 100
+    }
+  }
+}

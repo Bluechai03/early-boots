@@ -1,13 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { draftMode } from "next/headers";
+import { readTerrain, type Step, stepsFromHeights, type Terrain } from "./route";
 
-export type Guide = {
-  documentId: string;
-  name: string;
-  slug: string;
-  bio: string;
-};
+export type Guide = { documentId: string; name: string; slug: string };
 
 export type ElevationPoint = { km: number; metres: number };
 
@@ -17,8 +13,6 @@ export type StrapiImage = {
   height: number;
   alternativeText: string | null;
   focalPoint: { x: number; y: number } | null;
-  /** Strapi leaves these out for very small pictures. */
-  formats: { thumbnail?: { url: string } } | null;
 };
 
 export type Photo = {
@@ -29,19 +23,16 @@ export type Photo = {
   creditUrl: string | null;
 };
 
-/** The line is the route as [across, down] percentages of the picture, evenly spaced by distance. */
-export type RouteMap = { image: StrapiImage; line: [number, number][] };
-
-export type Stop = { id: number; km: number; title: string; text: string };
-
 export type Item = {
   id: number;
-  picture: "Water" | "Hat" | "Shoes" | "Snacks" | "Torch";
+  picture: "Water" | "Hat" | "Shoes" | "Snacks";
   name: string;
   note: string | null;
 };
 
-export type Trip = {
+export type Departure = { id: number; date: string; going: number; left: number };
+
+type StoredTrip = {
   documentId: string;
   title: string;
   slug: string;
@@ -51,43 +42,51 @@ export type Trip = {
   photo: Photo | null;
   photos: Photo[];
   summary: string;
-  description: string;
   startTime: string;
   hours: number;
   priceAed: number;
+  /** How many people can join, without the guide. */
+  groupSize: number;
   meetingPoint: string;
+  /** Lists with one thing on each line. */
+  included: string | null;
+  notIncluded: string | null;
   whatToBring: Item[];
   guide: Guide | null;
-  departures: { id: number; date: string; isFull: boolean }[];
+  departures: Omit<Departure, "left">[];
   elevation: ElevationPoint[];
-  map: RouteMap | null;
-  stops: Stop[];
+  map: { terrain: unknown } | null;
+};
+
+export type Trip = Omit<StoredTrip, "map" | "departures" | "included" | "notIncluded"> & {
+  included: string[];
+  notIncluded: string[];
+  departures: Departure[];
+  /** The route, from the 3D map or from the heights an editor typed in. */
+  steps: Step[] | null;
+  terrain: Terrain | null;
 };
 
 /** One part of the homepage. Editors choose which ones to show, and in what order. */
-export type Section = { id: number } & (
-  | { __component: "section.hikes"; title: string }
-  | { __component: "section.dates"; title: string; climbsTitle: string }
-  | { __component: "section.photos"; photos: Photo[] }
-  | { __component: "section.morning"; title: string; text: string | null; trip: { slug: string } | null }
-  | {
-      __component: "section.questions";
-      title: string;
-      text: string | null;
-      questions: { id: number; question: string; answer: string }[];
-      bringTitle: string | null;
-      bring: Item[];
-    }
-  | { __component: "section.guides"; title: string; photo: Photo | null }
-  | { __component: "section.text"; title: string; text: string }
+export type Section = { id: number; title: string } & (
+  | { __component: "section.hikes" | "section.climbs" | "section.guides" }
+  | { __component: "section.questions"; questions: { id: number; question: string; answer: string }[] }
+  | { __component: "section.text"; text: string }
 );
 
+/** A button that suggests one hike. */
+export type Choice = {
+  id: number;
+  picture: "Mountain" | "Dam" | "Palms" | "Boots" | "Lake";
+  label: string;
+  reason: string;
+  trip: { slug: string } | null;
+};
+
 export type Homepage = {
-  announcement: string | null;
   headline: string;
-  intro: string;
-  photos: Photo[];
-  facts: { id: number; value: string; label: string }[];
+  choicesTitle: string | null;
+  choices: Choice[];
   sections: Section[];
   seo: { title: string; description: string };
 };
@@ -130,39 +129,38 @@ const TRIP_PARTS = {
   "populate[departures]": "true",
   "populate[elevation]": "true",
   "populate[whatToBring]": "true",
-  "populate[stops]": "true",
   "populate[photo][populate]": "image",
   "populate[photos][populate]": "image",
-  "populate[map][populate]": "image",
+  "populate[map]": "true",
 };
 
 const HOMEPAGE_PARTS = {
   "populate[seo]": "true",
-  "populate[facts]": "true",
-  "populate[photos][populate]": "image",
+  "populate[choices][populate][trip][fields][0]": "slug",
   "populate[sections][on][section.hikes][populate]": "*",
-  "populate[sections][on][section.dates][populate]": "*",
-  "populate[sections][on][section.photos][populate][photos][populate]": "image",
-  "populate[sections][on][section.morning][populate][trip][fields][0]": "slug",
+  "populate[sections][on][section.climbs][populate]": "*",
+  "populate[sections][on][section.guides][populate]": "*",
   "populate[sections][on][section.questions][populate]": "*",
-  "populate[sections][on][section.guides][populate][photo][populate]": "image",
   "populate[sections][on][section.text][populate]": "*",
 };
 
-/** The line is typed in as JSON, so a map with a broken one is left out instead of breaking the page. */
-const isLine = (line: unknown): line is RouteMap["line"] =>
-  Array.isArray(line) &&
-  line.length > 1 &&
-  line.every((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite));
+const lines = (text: string | null) => (text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
 
-/** Keeps only the dates people can still join, soonest first, and puts the route in order. */
-const tidy = (trip: Trip, now: string): Trip => ({
-  ...trip,
-  map: trip.map && isLine(trip.map.line) ? trip.map : null,
-  elevation: trip.elevation.toSorted((a, b) => a.km - b.km),
-  stops: trip.stops.toSorted((a, b) => a.km - b.km),
-  departures: trip.departures.filter(({ date }) => date > now).toSorted((a, b) => a.date.localeCompare(b.date)),
-});
+/** Keeps only the dates people can still join, soonest first, and gets the route ready to draw. */
+function tidy({ map, ...trip }: StoredTrip, now: string): Trip {
+  const land = map && readTerrain(map.terrain);
+  return {
+    ...trip,
+    included: lines(trip.included),
+    notIncluded: lines(trip.notIncluded),
+    steps: land ? land.steps : stepsFromHeights(trip),
+    terrain: land ? land.terrain : null,
+    departures: trip.departures
+      .filter(({ date }) => date > now)
+      .map((departure) => ({ ...departure, left: Math.max(0, trip.groupSize - departure.going) }))
+      .toSorted((a, b) => a.date.localeCompare(b.date)),
+  };
+}
 
 export async function getHomepage() {
   return read<Homepage>("homepage", HOMEPAGE_PARTS, await currentStatus());
@@ -174,7 +172,7 @@ export async function getGuides() {
 
 export async function getTrips() {
   const [trips, now] = await Promise.all([
-    read<Trip[]>("trips", { ...TRIP_PARTS, "pagination[pageSize]": "100" }, await currentStatus()),
+    read<StoredTrip[]>("trips", { ...TRIP_PARTS, "pagination[pageSize]": "100" }, await currentStatus()),
     today(),
   ]);
   return trips.map((trip) => tidy(trip, now));
@@ -182,7 +180,7 @@ export async function getTrips() {
 
 export async function getTrip(slug: string) {
   const [[trip], now] = await Promise.all([
-    read<Trip[]>("trips", { ...TRIP_PARTS, "filters[slug][$eq]": slug }, await currentStatus()),
+    read<StoredTrip[]>("trips", { ...TRIP_PARTS, "filters[slug][$eq]": slug }, await currentStatus()),
     today(),
   ]);
   return trip ? tidy(trip, now) : null;
@@ -190,7 +188,7 @@ export async function getTrip(slug: string) {
 
 /** For generateStaticParams, which runs at build time without a request. */
 export async function getPublishedSlugs() {
-  const trips = await read<Pick<Trip, "slug">[]>(
+  const trips = await read<Pick<StoredTrip, "slug">[]>(
     "trips",
     { "fields[0]": "slug", "pagination[pageSize]": "100" },
     "published",

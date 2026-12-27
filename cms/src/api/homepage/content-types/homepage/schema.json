@@ -1,26 +1,44 @@
 {
   "kind": "singleType",
   "collectionName": "homepages",
-  "info": { "singularName": "homepage", "pluralName": "homepages", "displayName": "Homepage" },
-  "options": { "draftAndPublish": true },
+  "info": {
+    "singularName": "homepage",
+    "pluralName": "homepages",
+    "displayName": "Homepage"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
   "attributes": {
-    "announcement": { "type": "string", "maxLength": 120 },
-    "headline": { "type": "string", "required": true, "maxLength": 80 },
-    "intro": { "type": "text", "required": true, "maxLength": 280 },
-    "photos": { "type": "component", "component": "shared.photo", "repeatable": true, "max": 4 },
-    "facts": { "type": "component", "component": "shared.fact", "repeatable": true, "max": 4 },
+    "headline": {
+      "type": "string",
+      "required": true,
+      "maxLength": 80
+    },
+    "choicesTitle": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "choices": {
+      "type": "component",
+      "component": "homepage.choice",
+      "repeatable": true,
+      "max": 5
+    },
     "sections": {
       "type": "dynamiczone",
       "components": [
         "section.hikes",
-        "section.dates",
-        "section.photos",
-        "section.morning",
-        "section.questions",
+        "section.climbs",
         "section.guides",
+        "section.questions",
         "section.text"
       ]
     },
-    "seo": { "type": "component", "component": "shared.seo", "required": true }
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "required": true
+    }
   }
 }

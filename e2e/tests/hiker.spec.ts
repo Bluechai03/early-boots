@@ -1,155 +1,203 @@
+import type { Page } from "@playwright/test";
 import { asShown, daysFromNow, expect, test } from "./strapi";
+
+/** Moves the slider on a page that has just opened. A move from before the page is ready for taps doesn't count, so this tries again. */
+async function moveSlider(page: Page, value: string, shown: RegExp) {
+  const slider = page.getByRole("slider", { name: "Your place on the route" });
+  await expect(async () => {
+    await slider.fill(value);
+    await expect(slider).toHaveAttribute("aria-valuetext", shown, { timeout: 500 });
+  }).toPass();
+}
 
 test("past dates are hidden and full dates are marked", async ({ page, publishTrip }) => {
   const [past, full, open] = [daysFromNow(-3), daysFromNow(10), daysFromNow(20)];
   const trip = await publishTrip({
     title: "Dates check",
-    departures: [{ date: open }, { date: past }, { date: full, isFull: true }],
+    departures: [{ date: open, going: 2 }, { date: past }, { date: full, going: 11 }],
   });
 
   await page.goto(`/hikes/${trip.slug}`);
-  const dates = page.getByRole("complementary", { name: "Dates" }).getByRole("listitem");
-  await expect(dates).toHaveText([`${asShown(full)}Full`, `${asShown(open)}Space left`]);
+  const dates = page.getByRole("group", { name: "Dates" }).getByRole("button");
+  await expect(dates).toHaveText([`${asShown(full, "short")}, full`, asShown(open, "short")]);
+  // The page starts on the next date with places left.
+  await expect(dates.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("2 going, 9 places left")).toBeVisible();
+  await dates.nth(0).click();
+  await expect(page.getByText("11 going, full")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Book for/ })).toHaveCount(0);
 
   await expect(async () => {
     await page.goto("/");
     const card = page.locator("#hikes").getByRole("link", { name: trip.title });
     await expect(card).toHaveCount(1, { timeout: 1000 });
-    // The card skips the full date and shows the next one with space.
+    // The card skips the full date and shows the next one with places left.
     await expect(card).toContainText(asShown(open));
     await expect(card).toContainText("AED 100");
     await expect(card).toContainText("1 more date");
   }).toPass();
 });
 
-test("the level filter shows only matching hikes", async ({ page }) => {
+test("a full hike still shows its price, and leads to one with places left", async ({ page }) => {
   await page.goto("/");
-  const hikes = page.locator("#hikes").getByRole("link");
-  const all = await hikes.count();
-
-  await page.getByRole("button", { name: "Easy" }).click();
-  await expect(page.getByRole("button", { name: "Easy" })).toHaveAttribute("aria-pressed", "true");
-  const easy = await hikes.count();
-  expect(easy).toBeGreaterThan(0);
-  expect(easy).toBeLessThan(all);
-  await expect(hikes.filter({ hasText: "Easy" })).toHaveCount(easy);
-
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(hikes).toHaveCount(all);
+  const card = page.locator("#hikes").getByRole("link", { name: "Al Rabi hill" });
+  await expect(card).toContainText("Full");
+  await expect(card).toContainText("AED 150");
+  await card.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Al Rabi hill" })).toBeVisible();
+  await expect(page.getByText("11 going, full")).toContainText("AED 150 a person");
+  await page.getByRole("link", { name: /^Wadi Shawka Dam loop, Sat/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wadi Shawka Dam loop" })).toBeVisible();
 });
 
-test("a level with no dates says so", async ({ page, strapi }) => {
-  const onlyHardTrip = await strapi.findTrip("Hidden Oasis loop");
-  await strapi.unpublish(onlyHardTrip);
-  try {
-    await expect(async () => {
-      await page.goto("/");
-      await page.getByRole("button", { name: "Hard" }).click();
-      await expect(page.getByText("There are no dates here yet.")).toBeVisible({ timeout: 1000 });
-    }).toPass();
-  } finally {
-    await strapi.republish(onlyHardTrip);
+test("a laptop shows the date, price and level of a hike without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/hikes/wadi-shawka-dam-loop");
+  for (const text of ["Easy", "8.1 km", "Shawka Dam car park"]) {
+    await expect(page.getByRole("definition").filter({ hasText: text })).toBeInViewport({ ratio: 1 });
   }
-  await expect(async () => {
-    await page.goto("/");
-    await expect(page.locator("#hikes").getByRole("link", { name: onlyHardTrip.title })).not.toHaveCount(0, { timeout: 1000 });
-  }).toPass();
+  await expect(page.getByText(/^Saturday .+, 6:45 amRas Al Khaimah$/)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Book for AED 200" })).toBeInViewport({ ratio: 1 });
+});
+
+test("a kind of hike suggests one, and the website remembers it", async ({ page }) => {
+  await page.goto("/");
+  const kinds = page.getByRole("group", { name: "What kind of hike do you want?" });
+  await kinds.getByRole("button", { name: "A hard climb" }).click();
+  await expect(page.getByText("Our longest and highest hike.")).toBeVisible();
+  await expect(page.getByText("the group walks at the pace of the slowest person")).toBeHidden();
+
+  await page.reload();
+  await expect(kinds.getByRole("button", { name: "A hard climb" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Open this hike" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Hidden Oasis loop" })).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Your place on the route" })).toBeInViewport();
 });
 
 for (const motion of ["no-preference", "reduce"] as const) {
-  test(`opening a hike and going back returns to its card (motion: ${motion})`, async ({ page }) => {
+  test(`the maps lead to the hikes and back (motion: ${motion})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion });
-    // Note which photos move each time the page changes.
-    await page.addInitScript(() => {
-      const moved: string[] = [];
-      Object.assign(window, { moved });
-      const start = document.startViewTransition.bind(document);
-      document.startViewTransition = (update) => {
-        const transition = start(update);
-        transition.ready.then(
-          () => {
-            for (const { effect } of document.getAnimations()) {
-              const name = (effect as KeyframeEffect).pseudoElement?.match(/group\((photo-.+)\)/)?.[1];
-              if (name) moved.push(name);
-            }
-          },
-          (reason) => moved.push(String(reason)),
-        );
-        return transition;
-      };
-    });
-    const moved = () => page.evaluate(() => (window as unknown as { moved: string[] }).moved);
-    const photo = "photo-hatta-ridge-loop";
-
-    // Right after a publish, Next.js has to make the hike page again. The first person to open it
-    // gets the page without the moving photo, so this visit is that first person.
-    await page.goto("/hikes/hatta-ridge-loop");
     await page.goto("/");
-    const card = page.locator("#hikes").getByRole("link", { name: "Hatta ridge loop" });
-    // Only photos that are on the screen move.
-    await card.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-    // Next.js fetches a hike page when its card comes on the screen. Let that finish, as it would for a person.
-    await page.waitForLoadState("networkidle");
-    await card.click();
-    await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeInViewport();
-    await expect.poll(moved).toEqual(motion === "reduce" ? [] : [photo]);
+    const stage = page.locator("main > section").first();
+    const label = stage.getByRole("link", { name: "Hatta ridge loop 4.8 km, moderate" });
+    await label.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
 
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Hikes" }).click();
-    await expect(page).toHaveURL(/\/#hatta-ridge-loop$/);
-    await expect(card).toBeInViewport({ ratio: 0.5 });
-    await expect.poll(moved).toEqual(motion === "reduce" ? [] : [photo, photo]);
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "All hikes" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(label).toBeVisible();
   });
 }
 
-test("the site works in a browser without page transitions", async ({ page }) => {
-  await page.addInitScript(() => Object.assign(document, { startViewTransition: undefined }));
-  await page.goto("/");
-  await page.getByRole("button", { name: "Moderate" }).click();
-  await page.locator("#hikes").getByRole("link", { name: "Hatta ridge loop" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeInViewport();
-});
-
-test("the chart and the stops move along the same route", async ({ page }) => {
+test("the chart and the buttons move the group along the same route", async ({ page }) => {
   await page.goto("/hikes/wadi-shawka-dam-loop");
-  const slider = page.getByRole("slider", { name: "Move along the route" });
-  const stop = (name: string) => page.getByRole("button", { name });
+  const slider = page.getByRole("slider", { name: "Your place on the route" });
+  // The label on the map has the same name as the button under the chart, and does the same.
+  const highest = page.getByRole("button", { name: "Highest point" });
 
-  await slider.fill("0");
-  await expect(slider).toHaveAttribute("aria-valuetext", /^0 km from the start/);
-  await expect(stop("0 km The dam")).toHaveAttribute("aria-current", "true");
-
-  await stop("Highest point").click();
-  await expect(slider).toHaveAttribute("aria-valuetext", "4.2 km from the start, 474 m high");
-  await expect(stop("Highest point")).toHaveAttribute("aria-current", "true");
-
+  await moveSlider(page, "0", /^6:45 am, 0 km/);
+  await highest.last().click();
+  await expect(slider).toHaveAttribute("aria-valuetext", /, 474 m high$/);
   await slider.focus();
   await page.keyboard.press("End");
-  await expect(slider).toHaveAttribute("aria-valuetext", /^8.1 km from the start/);
-  await expect(stop("Down to the dam")).toHaveAttribute("aria-current", "true");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^10:15 am, 8.1 km/);
+  await highest.first().click();
+  await expect(slider).toHaveAttribute("aria-valuetext", /, 474 m high$/);
 });
 
-test("a hike without photos, a map or stops still has a full page", async ({ page, publishTrip }) => {
+test("the group walks when someone presses Walk, and stops when they press Stop", async ({ page }) => {
+  await page.goto("/hikes/wadi-shawka-dam-loop");
+  const slider = page.getByRole("slider", { name: "Your place on the route" });
+  await moveSlider(page, "0", /^6:45 am, 0 km/);
+  await page.getByRole("button", { name: "Walk" }).click();
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(3);
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("button", { name: "Walk" })).toBeVisible();
+  const stopped = await slider.inputValue();
+  await page.waitForTimeout(400);
+  expect(await slider.inputValue()).toBe(stopped);
+});
+
+test("the map colours stay the same on the next hike", async ({ page }) => {
+  await page.goto("/hikes/wadi-shawka-dam-loop");
+  await page.getByRole("button", { name: "Steepness" }).click();
+  await expect(page.getByText("Very steep")).toBeVisible();
+  await page.goto("/hikes/hatta-ridge-loop");
+  await expect(page.getByRole("button", { name: "Steepness" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the website works in a browser without 3D", async ({ page }) => {
+  await page.addInitScript(() => Object.assign(HTMLCanvasElement.prototype, { getContext: () => null }));
+  await page.goto("/hikes/wadi-shawka-dam-loop");
+  await expect(page.getByText("This browser can’t show the 3D map.")).toBeVisible();
+  await moveSlider(page, "0", /^6:45 am/);
+
+  await page.goto("/");
+  await page.locator("main > section").first().getByRole("link", { name: "Hatta ridge loop" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeVisible();
+});
+
+test("a hike without photos or a map still has a full page", async ({ page, publishTrip }) => {
   const trip = await publishTrip({ title: "Plain check", departures: [{ date: daysFromNow(9) }] });
   await page.goto(`/hikes/${trip.slug}`);
   await expect(page.getByRole("heading", { name: trip.title })).toBeVisible();
-  const slider = page.getByRole("slider", { name: "Move along the route" });
-  await slider.fill("100");
-  await expect(slider).toHaveAttribute("aria-valuetext", "2 km from the start, 300 m high");
-  await expect(page.getByRole("img", { name: /^Map of/ })).toHaveCount(0);
+  await expect(page.getByRole("listitem").filter({ hasText: /^(A guide|First aid)$/ })).toHaveCount(2);
+  await moveSlider(page, "100", /, 2 km, 300 m high$/);
+  await expect(page.getByRole("img", { name: /^3D map/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Photos" })).toHaveCount(0);
 });
 
-test("a hiker opens an answer, and every date leads to its hike", async ({ page }) => {
-  await page.goto("/");
-  const answer = page.getByText("We cancel the hike if heavy rain is expected");
-  await expect(answer).toBeHidden();
-  await page.getByText("What happens if it rains?").focus();
-  await page.keyboard.press("Enter");
-  await expect(answer).toBeVisible();
+test("booking counts the places and the price, and books nothing", async ({ page }) => {
+  await page.goto("/hikes/hidden-oasis-loop");
+  const more = page.getByRole("button", { name: "One more place" });
+  for (let place = 1; place < 4; place++) await more.click();
+  // Four places are left.
+  await expect(more).toBeDisabled();
+  await page.getByRole("button", { name: "Book for AED 1,000" }).click();
+  const message = page.getByRole("dialog", { name: "Nothing was booked" });
+  await expect(message).toContainText("AED 1,000");
+  await page.keyboard.press("Escape");
+  await expect(message).toBeHidden();
+  await expect(page.getByRole("button", { name: "Book for AED 1,000" })).toBeFocused();
+});
 
-  const dates = page.getByRole("region", { name: "All dates" }).getByRole("link");
-  await expect(dates.filter({ hasText: "Full" }).first()).toBeVisible();
-  await dates.filter({ hasText: "Hidden Oasis loop" }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Hidden Oasis loop" })).toBeInViewport();
+test("the packing list and the hiker are remembered", async ({ page }) => {
+  await page.goto("/hikes/hidden-oasis-loop");
+  await page.getByRole("button", { name: "A hat" }).click();
+  await expect(page.getByText("1 of 4 packed")).toBeVisible();
+  const greenHat = page.getByRole("group", { name: "Hat" }).getByRole("button", { name: "green" });
+  await greenHat.click();
+  await page.reload();
+  await expect(page.getByText("1 of 4 packed")).toBeVisible();
+  await expect(greenHat).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a photo opens larger", async ({ page }) => {
+  await page.goto("/hikes/hatta-ridge-loop");
+  const name = "The valley and mountains in Hatta";
+  await page.getByRole("button", { name }).click();
+  const large = page.getByRole("dialog", { name: "Photo" });
+  await expect(large.getByRole("img")).toBeVisible();
+  await large.getByRole("button", { name: "Close" }).click();
+  await expect(large).toBeHidden();
+});
+
+test.describe("on a first visit", () => {
+  test.use({ demoSeen: false });
+
+  test("the website says once that it is a demo", async ({ page }) => {
+    await page.goto("/hikes/hatta-ridge-loop");
+    const message = page.getByRole("dialog", { name: "This is a demo site" });
+    await expect(message).toBeVisible();
+    await message.getByRole("button", { name: "See the hikes" }).click();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(message).toBeHidden();
+    // The strip on every page opens it again.
+    await page.getByRole("button", { name: /^Demo site/ }).click();
+    await expect(message).toBeVisible();
+  });
 });
 
 test("every photo is credited", async ({ page }) => {
@@ -157,14 +205,14 @@ test("every photo is credited", async ({ page }) => {
   await page.getByRole("link", { name: "Photo and map credits" }).click();
   await expect(page.getByRole("heading", { name: "Credits" })).toBeVisible();
   const credits = page.getByRole("main").getByRole("listitem");
-  // The sample content has 16 different photos.
-  await expect(credits).toHaveCount(16);
-  await expect(credits.filter({ has: page.locator("a[href^='https://']") })).toHaveCount(16);
+  // The sample content has 12 different photos.
+  await expect(credits).toHaveCount(12);
+  await expect(credits.filter({ has: page.locator("a[href^='https://']") })).toHaveCount(12);
 });
 
 test("no page scrolls sideways on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/", "/hikes/hidden-oasis-loop", "/credits"]) {
+  for (const path of ["/", "/hikes/wadi-shawka-dam-loop", "/hikes/al-rabi-hill", "/credits"]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.body.scrollWidth), path).toBeLessThanOrEqual(360);
   }
@@ -190,17 +238,9 @@ test("preview and refresh need the right secret", async ({ request }) => {
 });
 
 test("the homepage shows the sections in the order chosen in Strapi", async ({ page, changeSections }) => {
-  const headings = page.getByRole("main").getByRole("heading", { level: 2 });
+  const headings = page.locator("main > section + section").getByRole("heading", { level: 2 });
   await page.goto("/");
-  await expect(headings).toHaveText([
-    "Next hikes",
-    "All dates",
-    "Compare the climbs",
-    "One morning, hour by hour",
-    "Your first hike",
-    "What to bring",
-    "Your guides",
-  ]);
+  await expect(headings).toHaveText(["Next hikes", "Compare the climbs", "Guides"]);
 
   const text = (title: string) => ({ __component: "section.text", title, text: "First line.\n\nSecond line." });
   await changeSections((sections) => [
@@ -213,6 +253,6 @@ test("the homepage shows the sections in the order chosen in Strapi", async ({ p
     await expect(headings).toHaveText(["Text one", "Text two", "Next hikes"], { timeout: 1000 });
   }).toPass();
   // The headline can't be moved, and the top only links to sections that are there.
-  await expect(page.getByRole("main").getByRole("heading").first()).toHaveText("Small guided hikes in the UAE mountains");
+  await expect(page.getByRole("main").getByRole("heading").first()).toHaveText("Hike in the UAE mountains");
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Hikes"]);
 });

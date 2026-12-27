@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { MapPicture } from "@/components/map-picture";
-import { Prints } from "@/components/prints";
-import { RouteLine } from "@/components/route-line";
+import { HomeStage } from "@/components/home-stage";
 import { Sections } from "@/components/sections";
-import { nextDate } from "@/lib/format";
-import { linePoints } from "@/lib/route";
+import { dirhams, nextDate } from "@/lib/format";
 import { getGuides, getHomepage, getTrips, type Trip } from "@/lib/strapi";
-import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getHomepage();
@@ -21,52 +17,23 @@ export default async function Home() {
 
   return (
     <main>
-      <section className={styles.hero}>
-        <HeroMap trip={trips.find(({ map }) => map)} />
-        <Prints photos={homepage.photos} className={styles.prints} sizes="(min-width: 44rem) 25rem, 50vw" />
-        <div className="wrap">
-          <div className={styles.title}>
-            <h1>{homepage.headline}</h1>
-            <p>{homepage.intro}</p>
-            {homepage.sections.some(({ __component }) => __component === "section.hikes") && (
-              <a href="#hikes" className="button">
-                See the next hikes
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {homepage.facts.length > 0 && (
-        <section className={styles.facts} aria-label="In short">
-          <ul className="wrap">
-            {homepage.facts.map(({ id, value, label }) => (
-              <li key={id}>
-                <strong>{value}</strong> {label}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <Sections sections={homepage.sections} announcement={homepage.announcement} trips={trips} guides={guides} />
+      <HomeStage
+        headline={homepage.headline}
+        intro={introOf(trips)}
+        choicesTitle={homepage.choicesTitle}
+        choices={homepage.choices}
+        trips={trips}
+      />
+      <Sections sections={homepage.sections} trips={trips} guides={guides} />
     </main>
   );
 }
 
-function HeroMap({ trip }: { trip?: Trip }) {
-  if (!trip?.map) return null;
-  const { image } = trip.map;
-  return (
-    <svg
-      className={styles.map}
-      viewBox={`0 0 ${image.width} ${image.height}`}
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label={`Map of the ${trip.title} route`}
-    >
-      <MapPicture image={image} shownAt={960} />
-      <RouteLine points={linePoints(trip.map)} width={9} />
-    </svg>
-  );
+const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+
+/** "Four guided hikes, from AED 150 a person." It always matches the hikes in Strapi. */
+function introOf(trips: Trip[]) {
+  if (trips.length === 0) return "There are no dates yet. We add new ones every month.";
+  const hikes = `${NUMBERS[trips.length] ?? trips.length} guided ${trips.length === 1 ? "hike" : "hikes"}`;
+  return `${hikes}, from ${dirhams(Math.min(...trips.map(({ priceAed }) => priceAed)))} a person.`;
 }

@@ -1,0 +1,41 @@
+.dialog {
+  max-width: min(960px, 94vw);
+  margin: auto;
+  padding: 0;
+  border: var(--line);
+  border-radius: var(--round-large);
+  background: #fff;
+  color: var(--night);
+}
+
+.dialog[data-wide="false"] {
+  width: min(440px, 92vw);
+}
+
+.dialog::backdrop {
+  background: #160a33d9;
+}
+
+.content {
+  padding: var(--space-5);
+}
+
+.dialog[data-wide="true"] .content {
+  padding: var(--space-3);
+}
+
+.content h2 {
+  font-size: 32px;
+}
+
+.content dl {
+  margin-block: var(--space-4) var(--space-5);
+}
+
+.content p {
+  margin-top: var(--space-2);
+}
+
+.content button {
+  width: 100%;
+}
