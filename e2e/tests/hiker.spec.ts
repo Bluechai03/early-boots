@@ -1,4 +1,14 @@
+import type { Page } from "@playwright/test";
 import { asShown, daysFromNow, expect, test } from "./strapi";
+
+/** Moves the slider on a page that has just opened. A move from before the page is ready for taps doesn't count, so this tries again. */
+async function moveSlider(page: Page, value: string, shown: RegExp) {
+  const slider = page.getByRole("slider", { name: "Your place on the route" });
+  await expect(async () => {
+    await slider.fill(value);
+    await expect(slider).toHaveAttribute("aria-valuetext", shown, { timeout: 500 });
+  }).toPass();
+}
 
 test("past dates are hidden and full dates are marked", async ({ page, publishTrip }) => {
   const [past, full, open] = [daysFromNow(-3), daysFromNow(10), daysFromNow(20)];
@@ -86,8 +96,7 @@ test("the chart and the buttons move the group along the same route", async ({ p
   // The label on the map has the same name as the button under the chart, and does the same.
   const highest = page.getByRole("button", { name: "Highest point" });
 
-  await slider.fill("0");
-  await expect(slider).toHaveAttribute("aria-valuetext", /^6:45 am, 0 km/);
+  await moveSlider(page, "0", /^6:45 am, 0 km/);
   await highest.last().click();
   await expect(slider).toHaveAttribute("aria-valuetext", /, 474 m high$/);
   await slider.focus();
@@ -100,7 +109,7 @@ test("the chart and the buttons move the group along the same route", async ({ p
 test("the group walks when someone presses Walk, and stops when they press Stop", async ({ page }) => {
   await page.goto("/hikes/wadi-shawka-dam-loop");
   const slider = page.getByRole("slider", { name: "Your place on the route" });
-  await slider.fill("0");
+  await moveSlider(page, "0", /^6:45 am, 0 km/);
   await page.getByRole("button", { name: "Walk" }).click();
   await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(3);
   await page.getByRole("button", { name: "Stop" }).click();
@@ -122,9 +131,7 @@ test("the website works in a browser without 3D", async ({ page }) => {
   await page.addInitScript(() => Object.assign(HTMLCanvasElement.prototype, { getContext: () => null }));
   await page.goto("/hikes/wadi-shawka-dam-loop");
   await expect(page.getByText("This browser can’t show the 3D map.")).toBeVisible();
-  const slider = page.getByRole("slider", { name: "Your place on the route" });
-  await slider.fill("0");
-  await expect(slider).toHaveAttribute("aria-valuetext", /^6:45 am/);
+  await moveSlider(page, "0", /^6:45 am/);
 
   await page.goto("/");
   await page.locator("main > section").first().getByRole("link", { name: "Hatta ridge loop" }).click();
@@ -136,9 +143,7 @@ test("a hike without photos or a map still has a full page", async ({ page, publ
   await page.goto(`/hikes/${trip.slug}`);
   await expect(page.getByRole("heading", { name: trip.title })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: /^(A guide|First aid)$/ })).toHaveCount(2);
-  const slider = page.getByRole("slider", { name: "Your place on the route" });
-  await slider.fill("100");
-  await expect(slider).toHaveAttribute("aria-valuetext", /, 2 km, 300 m high$/);
+  await moveSlider(page, "100", /, 2 km, 300 m high$/);
   await expect(page.getByRole("img", { name: /^3D map/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Photos" })).toHaveCount(0);
 });
