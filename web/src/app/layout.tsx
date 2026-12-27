@@ -49,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Routes: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Heights:
               Copernicus. <Link href="/credits">Photo and map credits</Link>
             </p>
-            <p>A demo by Anna M, built with Next.js and Strapi.</p>
+            <p>A demo by Anna M, built with Next.js.</p>
           </div>
         </footer>
       </body>
