@@ -55,6 +55,18 @@ for port in "$STRAPI_PORT" "$WEB_PORT"; do
   fi
 done
 
+# First the public demo: the website alone, with the sample content and no Strapi.
+# An empty address also wins from the one in your own web/.env.local.
+cd "$root/web"
+STRAPI_URL= npm run build > "$run/web.log" 2>&1
+STRAPI_URL= ./node_modules/.bin/next start --port "$WEB_PORT" >> "$run/web.log" 2>&1 &
+sample=$!
+pids+=("$sample")
+wait_for "$CLIENT_URL"
+(cd "$root/e2e" && npx playwright test --project "sample content" "$@")
+kill "$sample"
+wait "$sample" 2>/dev/null || true
+
 cd "$root/cms"
 PORT="$STRAPI_PORT" node scripts/seed.js > "$run/strapi.log" 2>&1
 printf '%s' "$EDITOR_PASSWORD" | npx --no strapi admin:create-user --firstname=Editor --email="$EDITOR_EMAIL" --password-stdin >> "$run/strapi.log" 2>&1
@@ -70,4 +82,4 @@ pids+=($!)
 wait_for "$CLIENT_URL"
 
 cd "$root/e2e"
-npx playwright test "$@"
+npx playwright test --project editor --project hiker "$@"
