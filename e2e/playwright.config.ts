@@ -15,6 +15,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
+    { name: "sample content", testMatch: "sample.spec.ts" },
     { name: "sign in", testMatch: "sign-in.setup.ts" },
     {
       name: "editor",

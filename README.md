@@ -37,6 +37,12 @@ If you ran an older version, delete `cms/.tmp/data.db` and start again from step
 
 Start Strapi before you run `npm run build` in `web`, because the build reads the content.
 
+## Put it online
+
+The public demo is only the website, without Strapi. When there is no `STRAPI_URL`, it shows the sample content from `cms/sample-content`, with dates on the coming weekends. On Vercel, import the repo and choose `web` as the root directory. It needs no settings or database.
+
+To put your own content online, host Strapi too and give the website the four values from `web/.env.example`.
+
 ## Check it
 
 In `e2e`, run `npm install` and `npx playwright install chromium` once, then `npm test`. This starts a separate Strapi and website with their own sample content, then opens them in a real browser. Your own content isn't touched. The same checks run on every pull request.
@@ -50,13 +56,14 @@ In `e2e`, run `npm install` and `npx playwright install chromium` once, then `np
 - `web/src/lib/strapi.ts`: every read from Strapi
 - `web/src/map`: the 3D maps. `scene.ts` decides what is shown, `renderer.ts` draws it, and `sun.ts` works out the light
 - `web/src/app/globals.css`: the colours and sizes. The fonts are set in `web/src/lib/fonts.ts`
-- `cms/sample-content`: the sample photos, 3D maps and routes
+- `cms/sample-content`: the sample hikes, photos, 3D maps and routes. `cms/scripts/seed.js` puts them in Strapi, and `web/src/lib/sample.ts` shows them without it
 - `e2e/tests`: the browser checks
 - `web/src/app/api`: the preview and refresh addresses that Strapi calls
 
 ## Known limits
 
-- It isn't online yet, and you can't book a hike. The Book button says that nothing was booked. A real site would ask for a name and phone number there.
+- The public demo has no Strapi behind it, so editing only works when you run the project yourself.
+- You can't book a hike. The Book button says that nothing was booked. A real site would ask for a name and phone number there.
 - The heights and route of a 3D map are a JSON file made outside Strapi. `cms/sample-content/terrain` has four examples. A hike without one still works.
 - Walking times and sunlight are close, not exact. The maps are for the demo, so don't use them to find your way on a hike.
 - An address for a hike that doesn't exist shows the "can't find that page" message but answers with status 200, because the page has started streaming. Next.js marks it as not to be indexed.

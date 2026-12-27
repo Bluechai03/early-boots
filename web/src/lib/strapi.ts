@@ -99,6 +99,13 @@ export const CONTENT_TAG = "strapi";
 async function read<T>(path: string, params: Record<string, string>, status: Status): Promise<T> {
   "use cache";
   cacheTag(CONTENT_TAG);
+
+  // Without an address for Strapi, the website shows the sample content. That's how the public demo runs.
+  if (!process.env.STRAPI_URL) {
+    cacheLife("hours");
+    const { sampleAnswer } = await import("./sample");
+    return sampleAnswer(path, params) as T;
+  }
   cacheLife("days");
 
   const query = new URLSearchParams({ ...params, status });
