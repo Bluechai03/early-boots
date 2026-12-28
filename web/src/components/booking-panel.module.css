@@ -5,7 +5,9 @@
   background: #fff;
 }
 
+/* The name is above the map here. */
 .panel h1 {
+  display: none;
   font-size: 32px;
 }
 
@@ -134,6 +136,21 @@
   white-space: nowrap;
 }
 
+/* For a hike without places: the button leads to another one. */
+.instead {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.instead p {
+  font-size: var(--text-small);
+}
+
+.instead > :global(.main) {
+  flex: none;
+}
+
 .places {
   display: flex;
   align-items: center;
@@ -181,6 +198,10 @@
     padding: var(--space-4) 20px;
     overflow: auto;
     border-radius: var(--round-large);
+  }
+
+  .panel h1 {
+    display: block;
   }
 
   .book {

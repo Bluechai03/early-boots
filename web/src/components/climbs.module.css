@@ -54,6 +54,7 @@
 .names button {
   display: grid;
   grid-template-columns: 20px 1fr;
+  align-content: start;
   align-items: center;
   gap: 0 var(--space-2);
   min-height: 44px;

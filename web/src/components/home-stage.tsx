@@ -84,11 +84,12 @@ function HomeMaps({ trips, chosen }: { trips: MappedTrip[]; chosen: string | und
     hikes: trips.map((trip) => ({ ...trip, sun: sunAt(dayOfYear(nextDate(trip)!.date), MORNING, trip.terrain) })),
   };
 
-  const label = ({ camera }: Drawn) => {
+  const label = ({ camera, height }: Drawn) => {
     for (const [slug, tag] of tags.current) {
       const at = camera(slug);
       if (!at) continue;
-      const below = at.y + at.span * at.scale * 0.3;
+      // Under the map, but never against the bottom edge.
+      const below = Math.min(at.y + at.span * at.scale * 0.3, height - tag.offsetHeight - 16);
       tag.style.transform = `translate(-50%, 0) translate(${at.x.toFixed(1)}px, ${below.toFixed(1)}px)`;
       tag.style.visibility = "visible";
     }

@@ -85,7 +85,8 @@ export const BookingPanel = memo(function BookingPanel({ trip, departure, onDepa
       {departure && departure.left > 0 ? (
         <Book trip={trip} departure={departure} start={start} places={places} onPlaces={onPlaces} />
       ) : (
-        <div className={styles.book}>
+        <div className={`${styles.book} ${styles.instead}`}>
+          {another && <p>Another hike with places left</p>}
           <Link href={another ? `/hikes/${another.slug}` : "/#hikes"} className="button main">
             {another ? another.label : "See all hikes"}
           </Link>
