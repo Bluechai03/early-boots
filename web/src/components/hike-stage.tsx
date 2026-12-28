@@ -49,6 +49,8 @@ export function HikeStage({ trip, guideIndex, another }: Props) {
       style={{ background: sky.background, "--stars": sky.stars } as React.CSSProperties}
       data-map={terrain !== null}
     >
+      {/* On a computer the name is in the panel, which is beside the map. */}
+      <h1 className={styles.name}>{trip.title}</h1>
       {terrain && steps && (
         <HikeMap trip={trip} terrain={terrain} steps={steps} step={walk.step} sun={sun} outfits={outfits} colours={colours} onWalkTo={walk.to} />
       )}
