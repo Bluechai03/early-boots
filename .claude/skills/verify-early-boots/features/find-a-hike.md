@@ -7,6 +7,7 @@ A visitor learns that this is a demo, sees the coming hikes, gets a suggestion f
 - `find-demo` says on the first visit, once, that the company is made up. A strip on every page opens the message again.
 - `find-kind` suggests a hike for the kind that the visitor picks, and remembers the pick.
 - `find-map` opens a hike from its label on the 3D maps, or from the map itself.
+- `find-no-3d` says so when the browser can't show the maps, and lists the hikes instead.
 - `find-list` shows each hike's next date, places left and price.
 - `find-climbs` compares the climbs at any distance.
 
@@ -35,6 +36,7 @@ Preconditions:
 - **Open from the list.** Run `$C click link "/Al Rabi hill Easy/"` and `$C count heading "Al Rabi hill" 1`.
 - **Compare the climbs.** Run `$C open /`, `$C slide "Distance walked" 50`, `$C count button "/Al Rabi hill Finished/" 1` and `$C shot find-a-hike/climbs`. Al Rabi hill is 4 km long, so at half of 10.5 km it is finished.
 - **Hide a climb.** Run `$C click button "/^Hidden Oasis loop/"`, `$C control button "/^Hidden Oasis loop/" pressed=false` and `$C shot find-a-hike/climb-hidden`. Its shape is gone from the chart.
+- **Without 3D.** Run `$C visitor laptop no-3d`, `$C click button "See the hikes"`, `$C see "This browser can’t show the 3D maps. You can still open every hike."`, `$C shot find-a-hike/no-3d` and `$C click link "/^Hatta ridge loop 4.8 km/"`.
 - **Private.** Run `$C network`. `outgoing` is empty.
 
 ## Gotchas
