@@ -171,6 +171,8 @@
 }
 
 .home .view[data-flat="true"] {
+  display: grid;
+  gap: var(--space-3);
   height: auto;
   padding: 0 18px var(--space-5);
 }
@@ -498,7 +500,10 @@
 
   /* Without 3D, the links sit where the maps would be. */
   .home .view[data-flat="true"] {
-    inset: 80px var(--edge) auto 50%;
+    inset: 80px var(--edge) var(--space-5) 50%;
+    display: grid;
+    align-content: center;
+    gap: var(--space-4);
     height: auto;
     padding: 0;
   }

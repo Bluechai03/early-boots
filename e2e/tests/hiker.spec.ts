@@ -134,6 +134,7 @@ test("the website works in a browser without 3D", async ({ page }) => {
   await moveSlider(page, "0", /^6:45 am/);
 
   await page.goto("/");
+  await expect(page.getByText("This browser can’t show the 3D maps.")).toBeVisible();
   await page.locator("main > section").first().getByRole("link", { name: "Hatta ridge loop" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Hatta ridge loop" })).toBeVisible();
 });

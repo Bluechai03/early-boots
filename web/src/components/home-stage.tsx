@@ -113,6 +113,7 @@ function HomeMaps({ trips, chosen }: { trips: MappedTrip[]; chosen: string | und
   return (
     <div className={styles.view} data-flat={no3D}>
       <div ref={host} className={styles.canvas} role="img" aria-label="3D maps of the hikes" />
+      {no3D && <p className={styles.message}>This browser can’t show the 3D maps. You can still open every hike.</p>}
       <div className={styles.tags}>
         {trips.map(({ slug, title, level, steps }) => (
           <Link
