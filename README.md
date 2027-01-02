@@ -1,79 +1,87 @@
 # Early Boots
 
-A demo website for a made-up hiking company, built with Next.js and Strapi. The team can change the trips, dates, guides and homepage in Strapi without a developer. The company, its guides, dates and prices are made up. The routes and photos are of real places in the UAE.
+[Open the demo](https://early-boots.vercel.app) and explore four hikes in the UAE. Pick a hike, then move the group along its height chart to see where the steep climbs are and how the light changes along the route.
 
-Open the demo: https://early-boots.vercel.app
+Early Boots is a fictional hiking company. The guides, groups, dates and prices are made up. The places, routes, terrain and landscape photos are real.
 
 I decide what to build and what to leave out, and I test it. Claude Code writes much of the code.
 
-![The homepage, with four hikes as 3D block maps](docs/screenshots/homepage.jpg)
+![The homepage with four hikes shown as 3D block maps](docs/screenshots/homepage.jpg)
 
-![A hike page, with the group on the map and the height chart below it](docs/screenshots/hike-page.jpg)
+## Try it
 
-![The same hike in Strapi, where an editor changes its price, places and meeting point](docs/screenshots/strapi.jpg)
+- Choose the kind of hike you want, or compare the climbs, upcoming dates, prices and places left. Sample dates move forward to the coming weekends in UAE time.
+- Open a hike to see its dates, guides, photos and packing list. Hidden Oasis has two guides, with the lead guide listed first. Change the group size to see the total price.
+- Rotate or zoom the map. Play the walk or jump to the highest point. Switch between natural colours, height and steepness.
+- Return in the same browser to see your saved hiker, packing list, map colours and choice of hike type.
 
-## What it shows
+![A hike with the group on the map and the height chart below it](docs/screenshots/hike-page.jpg)
 
-- **Content that links together.** Each trip has its guides, in order, and a list of dates, so every detail is edited in one place.
-- **Dates that look after themselves.** A hike leaves the website on the day it happens. Nobody has to delete it.
-- **Hikes as 3D maps.** Each hike is a small block map made from real heights. Visitors turn it, zoom in and move a group along the route, with the time, the height and the sunlight for that place. It uses WebGL without a library, and draws only when something changes. Without 3D, the height chart and the words still work.
-- **Routes drawn from content.** A hike without a 3D map gets its height chart from the heights an editor types in.
-- **Groups and places.** Editors enter how many people are going. The website works out the places left and the price, and marks full dates.
-- **A homepage built from sections.** Editors choose the kinds of hike that visitors can pick, and add, remove and reorder the parts below the maps: hikes, climbs, guides, common questions and text. The links at the top follow the sections that are there.
-- **An editor in plain words.** Every field in Strapi has a clear name, and the ones that are easy to get wrong have a hint. A closed row shows its date, distance or question.
-- **Preview before publishing.** "Open preview" in Strapi shows unpublished changes on the real page.
-- **Fast pages that stay current.** Pages are cached, and publishing in Strapi refreshes them.
-- **Limited access.** The website reads Strapi with a read-only token that stays on the server.
+## Run locally
 
-What visitors choose (their hiker, packed things, map colours and kind of hike) stays in their own browser.
+Use Node.js 24 and npm. Keep the whole repository together. The Next.js app reads the sample content directly from `cms/sample-content`. You only need to install the website dependencies. No CMS, database, account, API token or environment file is required.
 
-## Run it
+```sh
+git clone https://github.com/Bluechai03/early-boots.git
+cd early-boots/web
+npm ci
+npm run dev
+```
 
-You need Node 22 or newer.
+Open [localhost:3000](http://localhost:3000) or the address printed by Next.js. Dismiss the demo notice and open a hike. You should see a date, a price and a height chart. The first run and production build need internet access to download the fonts.
 
-1. In `cms`, run `npm install`, then copy `.env.example` to `.env`. Replace every "to be modified" value with your own random text.
-2. In `web`, run `npm install`, then copy `.env.example` to `.env.local`. Use the same `PREVIEW_SECRET` and `REVALIDATE_SECRET` as in `cms/.env`, and delete the empty `STRAPI_API_TOKEN` line.
-3. In `cms`, run `npm run seed`. It adds sample trips on the coming weekends and writes the read-only token to `web/.env.local`.
-4. In `cms`, run `npm run develop` and create your admin account at http://localhost:1337/admin.
-5. In `web`, run `npm run dev` and open http://localhost:3000.
+## Check the website
 
-If you ran an older version, delete `cms/.tmp/data.db` and start again from step 3. This removes your local content and your local admin account.
+Stop the development server with Ctrl+C. From `web`, run the unit tests, lint and type checks, then build and start the production site.
 
-Start Strapi before you run `npm run build` in `web`, because the build reads the content.
+```sh
+npm test
+npm run lint
+npx next typegen
+npx tsc --noEmit
+npm run build
+npm start
+```
 
-## Put it online
+Leave the site running. In a second terminal at the repository root, install the browser checks and Chromium.
 
-The public demo is only the website, without Strapi. When there is no `STRAPI_URL`, it shows the sample content from `cms/sample-content`, with dates on the coming weekends. On Vercel, import the repo and choose `web` as the root directory. It needs no settings or database.
+```sh
+cd e2e
+npm ci
+npx playwright install chromium
+npm run typecheck
+```
 
-To put your own content online, host Strapi too and give the website the four values from `web/.env.example`.
+Run the sample content checks against the running site. In PowerShell, use these commands.
 
-## Check it
+```powershell
+$env:CLIENT_URL = "http://localhost:3000"
+npx playwright test --project="sample content"
+```
 
-Run `npm test` in `web` for the unit tests alone. The browser test command below runs them first on every pull request.
+In Bash or zsh, use this command.
 
-In `e2e`, run `npm install` and `npx playwright install chromium` once, then `npm test`. This starts a separate Strapi and website with their own sample content, then opens them in a real browser. Your own content isn't touched. The same checks run on every pull request.
+```sh
+CLIENT_URL=http://localhost:3000 npx playwright test --project="sample content"
+```
 
-## Where things are
+These checks cover upcoming hikes, a hike photo, credits and disabled preview and refresh endpoints. On every pull request, `npm test` in `e2e` runs the web unit tests first, then starts the full browser suite. That suite also needs Strapi and its dependencies for the editor tests.
 
-- `cms/src/api`: the three kinds of content (trip, guide and homepage)
-- `cms/src/editor-settings.ts`: the names and hints editors see. They are applied each time Strapi starts, so change them here and not in Strapi's own settings
-- `cms/config/admin.ts`: which page each preview opens
-- `cms/src/components/section`: the homepage sections. `web/src/components/sections.tsx` shows them
-- `web/src/lib/strapi.ts`: every read from Strapi
-- `web/src/map`: the 3D maps. `scene.ts` decides what is shown, `renderer.ts` draws it, and `sun.ts` works out the light
-- `web/src/app/globals.css`: the colours and sizes. The fonts are set in `web/src/lib/fonts.ts`
-- `cms/sample-content`: the sample hikes, photos, 3D maps and routes. `cms/scripts/seed.js` puts them in Strapi, and `web/src/lib/sample.ts` shows them without it
-- `e2e/tests`: the browser checks
-- `web/src/app/api`: the preview and refresh addresses that Strapi calls
+## How it works
+
+- [Sample content](cms/sample-content) holds the hikes, guides, homepage sections, photos and terrain. [The sample reader](web/src/lib/sample.ts) prepares them for the pages when `STRAPI_URL` is unset. Leave it unset to match the public demo.
+- [Homepage sections](web/src/components/sections.tsx) show hikes, climb comparisons, guides, common questions and text.
+- [The map](web/src/map) uses WebGL. `scene.ts` chooses what to show, `renderer.ts` draws it and `sun.ts` works out the light.
+
+To deploy the demo on Vercel, import the whole repository and select `web` as the root directory. Include files outside that directory so the build can read the sample content.
 
 ## Known limits
 
-- The public demo has no Strapi behind it, so editing only works when you run the project yourself.
-- You can't book a hike. The Book button says that nothing was booked. A real site would ask for a name and phone number there.
-- The heights and route of a 3D map are a JSON file made outside Strapi. `cms/sample-content/terrain` has four examples. A hike without one still works.
-- Walking times and sunlight are close, not exact. The maps are for the demo, so don't use them to find your way on a hike.
-- An address for a hike that doesn't exist shows the "can't find that page" message but answers with status 200, because the page has started streaming. Next.js marks it as not to be indexed.
-- Guide photos can be added in Strapi but aren't shown on the site yet.
+- Booking is simulated. The Book button confirms that nothing was booked.
+- The demo uses bundled content. There is no live editor, draft preview or publishing service.
+- Walking times and sunlight are approximate. Do not use the maps for navigation.
+- Without WebGL, the hike list, text and height charts still work, but the 3D maps are unavailable.
+- A missing hike shows a page with a link back to the hikes. Because the response has already started streaming, it can return HTTP 200. Next.js marks the page to keep it out of search results.
 
 ## Credits
 
