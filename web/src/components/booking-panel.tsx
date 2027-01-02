@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { memo, useId, useState } from "react";
 import { clock, dirhams, hoursLong, kilometres, listed, longDate, metres, minutesOf, place, placesLeft, shortDate } from "@/lib/format";
-import type { Outfit } from "@/lib/outfits";
+import { guideOutfit, type Outfit } from "@/lib/outfits";
 import { routeFacts, steepestKilometre } from "@/lib/route";
 import type { Departure, Trip } from "@/lib/strapi";
 import styles from "./booking-panel.module.css";
 import { Dialog } from "./dialog";
+import { GuideFace } from "./guide-face";
 import { Person } from "./person";
 
 type Props = {
@@ -19,11 +20,12 @@ type Props = {
   onPlaces: (places: number) => void;
   /** The guide, then the visitor's places, then everyone else. */
   outfits: Outfit[];
+  guideIndexes: number[];
   another: { slug: string; label: string } | null;
 };
 
 /** The facts of a hike, who is going, the price and the Book button. It stays the same while the group walks. */
-export const BookingPanel = memo(function BookingPanel({ trip, departure, onDeparture, places, onPlaces, outfits, another }: Props) {
+export const BookingPanel = memo(function BookingPanel({ trip, departure, onDeparture, places, onPlaces, outfits, guideIndexes, another }: Props) {
   const start = clock(minutesOf(trip.startTime));
   const facts: [string, string][] = [["Level", trip.level]];
   if (trip.steps) facts.push(["Distance", kilometres(routeFacts(trip.steps).km)]);
@@ -32,10 +34,6 @@ export const BookingPanel = memo(function BookingPanel({ trip, departure, onDepa
     facts.push(["Highest point", metres(routeFacts(trip.steps).highest)]);
     facts.push(["Steepest kilometre", `${metres(Math.round(steepestKilometre(trip.steps).metres / 10) * 10)} up`]);
   }
-  if (trip.guides.length > 0) {
-    facts.push([trip.guides.length === 1 ? "Guide" : "Guides", listed(trip.guides.map(({ name }) => name))]);
-  }
-
   return (
     <div className={styles.panel}>
       <h1>{trip.title}</h1>
@@ -55,7 +53,20 @@ export const BookingPanel = memo(function BookingPanel({ trip, departure, onDepa
             <dd>{value}</dd>
           </div>
         ))}
-        <div className={styles.meet}>
+        {trip.guides.length > 0 && (
+          <div className={styles.wide}>
+            <dt>{trip.guides.length === 1 ? "Guide" : "Guides"}</dt>
+            <dd>
+              <span className={styles.faces}>
+                {trip.guides.map((guide, index) => (
+                  <GuideFace key={guide.documentId} guide={guide} outfit={guideOutfit(guideIndexes[index])} />
+                ))}
+              </span>
+              {listed(trip.guides.map(({ name }) => name))}
+            </dd>
+          </div>
+        )}
+        <div className={styles.wide}>
           <dt>Meeting point</dt>
           <dd>{trip.meetingPoint}</dd>
         </div>

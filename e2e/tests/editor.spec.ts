@@ -177,3 +177,22 @@ test("an editor adds, reorders and removes the guides of a hike", async ({ page,
     await expect(site.getByRole("definition").filter({ hasText: /^Joel Mercado$/ })).toBeVisible({ timeout: 1000 });
   }).toPass();
 });
+
+test("a guide's new photo goes to the website when it is published", async ({ page, context, strapi }) => {
+  await page.goto(`${process.env.STRAPI_URL}/admin/content-manager/collection-types/api::guide.guide/create`);
+  await expect(page.getByText("Write a short description as its alternative text")).toBeVisible();
+
+  const visitor = await context.newPage();
+  const tariq = visitor.locator("#guides").getByRole("listitem").filter({ hasText: "Tariq Noor" });
+  const shows = async (photos: number) =>
+    expect(async () => {
+      await visitor.goto(`${process.env.CLIENT_URL}/`);
+      await expect(tariq.locator("img")).toHaveCount(photos, { timeout: 1000 });
+    }).toPass();
+  await shows(0);
+  await strapi.publishGuidePhoto("Tariq Noor", "Salma Rahal");
+  await shows(1);
+  await expect(tariq.getByRole("img", { name: /^A drawing of Salma/ })).toHaveCount(1);
+  await strapi.publishGuidePhoto("Tariq Noor", null);
+  await shows(0);
+});

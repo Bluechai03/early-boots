@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { draftMode } from "next/headers";
 import { readTerrain, type Step, stepsFromHeights, type Terrain } from "./route";
 
-export type Guide = { documentId: string; name: string; slug: string };
+export type Guide = { documentId: string; name: string; slug: string; photo: StrapiImage | null };
 
 type ElevationPoint = { km: number; metres: number };
 
@@ -133,7 +133,7 @@ async function today() {
 }
 
 const TRIP_PARTS = {
-  "populate[guides]": "true",
+  "populate[guides][populate]": "photo",
   "populate[departures]": "true",
   "populate[elevation]": "true",
   "populate[whatToBring]": "true",
@@ -175,7 +175,7 @@ export async function getHomepage() {
 }
 
 export async function getGuides() {
-  return read<Guide[]>("guides", { sort: "name", "pagination[pageSize]": "100" }, await currentStatus());
+  return read<Guide[]>("guides", { sort: "name", populate: "photo", "pagination[pageSize]": "100" }, await currentStatus());
 }
 
 export async function getTrips() {
