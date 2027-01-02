@@ -1,7 +1,9 @@
 // The sample hiking company. scripts/seed.js puts it into Strapi, and the website shows it when it has no Strapi.
+// drawing: describes the picture in guides/<slug>.png, for people who can't see it. Each .png was made from the .svg
+// beside it. The people are made up, so these are drawings, not photos. One guide has none.
 const guides = [
-  { name: 'Joel Mercado', slug: 'joel-mercado' },
-  { name: 'Salma Rahal', slug: 'salma-rahal' },
+  { name: 'Joel Mercado', slug: 'joel-mercado', drawing: 'A drawing of Joel, smiling, in a yellow hat and a green shirt' },
+  { name: 'Salma Rahal', slug: 'salma-rahal', drawing: 'A drawing of Salma, smiling, in a red hat and a purple shirt' },
   { name: 'Tariq Noor', slug: 'tariq-noor' },
 ];
 

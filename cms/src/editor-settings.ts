@@ -42,7 +42,7 @@ const contentTypes: Partial<Record<UID.ContentType, Settings>> = {
     fields: {
       name: 'Name',
       slug: [WEB_ADDRESS, 'Made from the name. The website doesn’t use it yet.'],
-      photo: ['Photo', 'The website doesn’t show it yet.'],
+      photo: ['Photo', 'Write a short description as its alternative text, for people who can’t see it.'],
       trips: 'Hikes this guide leads',
     },
   },

@@ -12,7 +12,7 @@ async function upload(strapi, file, alternativeText) {
   const filepath = path.join(samples, file);
   const [{ id }] = await strapi.plugin('upload').service('upload').upload({
     data: { fileInfo: { name: path.basename(file), alternativeText } },
-    files: { filepath, originalFilename: path.basename(file), mimetype: 'image/jpeg', size: fs.statSync(filepath).size },
+    files: { filepath, originalFilename: path.basename(file), mimetype: file.endsWith('.png') ? 'image/png' : 'image/jpeg', size: fs.statSync(filepath).size },
   });
   return id;
 }
@@ -23,7 +23,8 @@ async function seed(strapi) {
   }
 
   const guideIds = {};
-  for (const data of guides) {
+  for (const { drawing, ...data } of guides) {
+    if (drawing) data.photo = await upload(strapi, `guides/${data.slug}.png`, drawing);
     const doc = await strapi.documents('api::guide.guide').create({ data, status: 'published' });
     guideIds[data.slug] = doc.documentId;
   }

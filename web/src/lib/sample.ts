@@ -1,6 +1,8 @@
 import "server-only";
 import type { StaticImageData } from "next/image";
 import content from "../../../cms/sample-content/content.js";
+import joel from "../../../cms/sample-content/guides/joel-mercado.png";
+import salma from "../../../cms/sample-content/guides/salma-rahal.png";
 import dam from "../../../cms/sample-content/photos/dam.jpg";
 import gorge from "../../../cms/sample-content/photos/gorge.jpg";
 import hatta from "../../../cms/sample-content/photos/hatta.jpg";
@@ -17,10 +19,20 @@ import valley from "../../../cms/sample-content/photos/valley.jpg";
 const images: Record<string, StaticImageData> = { dam, gorge, hatta, khor, palms, path, peak, pools, rafisah, sunrise, terraces, valley };
 const details: Record<string, { caption: string; alt: string; credit: string; creditUrl: string }> = content.photos;
 
+const drawings: Record<string, StaticImageData> = { "joel-mercado": joel, "salma-rahal": salma };
+
+/** A picture in this repo, the way Strapi describes one. */
+const picture = ({ src, width, height }: StaticImageData, alternativeText: string) => ({
+  url: src,
+  width,
+  height,
+  alternativeText,
+  focalPoint: null,
+});
+
 function photo(name: string, id: number) {
-  const { src, width, height } = images[name];
   const { alt, ...words } = details[name];
-  return { id, ...words, image: { url: src, width, height, alternativeText: alt, focalPoint: null } };
+  return { id, ...words, image: picture(images[name], alt) };
 }
 
 /** Strapi gives every row an id. Here, its place in the list is enough. */
@@ -29,7 +41,11 @@ const withIds = <Row extends object>(rows: Row[]) => rows.map((row, id) => ({ ..
 /** Answers like Strapi does, from the sample content in this repo. The dates always fall on the coming weekends. */
 export function sampleAnswer(path: string, params: Record<string, string>): unknown {
   const today = content.todayInUae();
-  const guides = content.guides.map((guide) => ({ ...guide, documentId: guide.slug }));
+  const guides = content.guides.map(({ drawing, ...guide }) => ({
+    ...guide,
+    documentId: guide.slug,
+    photo: drawing ? picture(drawings[guide.slug], drawing) : null,
+  }));
   switch (path) {
     case "guides":
       return guides;

@@ -1,0 +1,17 @@
+/* The same square with or without a photo, so a guide without one doesn't look unfinished. */
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--night);
+  border-radius: var(--round);
+  background: #ede4f5;
+}
+
+.face svg {
+  position: absolute;
+  height: 88%;
+}

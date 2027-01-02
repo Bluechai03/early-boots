@@ -2,8 +2,8 @@ import Link from "next/link";
 import { guideOutfit } from "@/lib/outfits";
 import type { Guide, Section, Trip } from "@/lib/strapi";
 import { Climbs } from "./climbs";
+import { GuideFace } from "./guide-face";
 import { HikeCards } from "./hike-card";
-import { Person } from "./person";
 import styles from "./sections.module.css";
 
 type Content = { trips: Trip[]; guides: Guide[] };
@@ -52,7 +52,7 @@ function One({ section, trips, guides }: Content & { section: Section }) {
             <ul>
               {guides.map((guide, index) => (
                 <li key={guide.documentId}>
-                  <Person outfit={guideOutfit(index)} />
+                  <GuideFace guide={guide} outfit={guideOutfit(index)} />
                   <div>
                     <h3>{guide.name}</h3>
                     {trips

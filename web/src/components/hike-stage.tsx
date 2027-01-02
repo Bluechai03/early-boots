@@ -18,10 +18,15 @@ import { useWalk } from "./use-walk";
 /** For the sun over a hike without a map. */
 const HAJAR_MOUNTAINS = { latitude: 25.3, longitude: 56.2 };
 
-type Props = { trip: Trip; guideIndex: number; another: { slug: string; label: string } | null };
+type Props = {
+  trip: Trip;
+  /** Where each guide of the hike is in the list of all guides, which decides what they wear. The lead guide is first. */
+  guideIndexes: number[];
+  another: { slug: string; label: string } | null;
+};
 
 /** The top of a hike page: the map with the group on it, the height chart, and the panel with the facts. */
-export function HikeStage({ trip, guideIndex, another }: Props) {
+export function HikeStage({ trip, guideIndexes, another }: Props) {
   const { terrain, steps } = trip;
   const { outfit, colours } = useKept();
   const [departureId, setDepartureId] = useState(nextDate(trip)?.id);
@@ -38,9 +43,10 @@ export function HikeStage({ trip, guideIndex, another }: Props) {
   const sun = useMemo(() => sunAt(day, minutes, where), [day, minutes, where]);
   const sky = skyAt(sun.degrees);
 
+  const [lead = 0] = guideIndexes;
   const outfits = useMemo(
-    () => [guideOutfit(guideIndex), ...Array<typeof outfit>(places).fill(outfit), ...GROUP.slice(0, departure?.going ?? 0)],
-    [guideIndex, places, outfit, departure?.going],
+    () => [guideOutfit(lead), ...Array<typeof outfit>(places).fill(outfit), ...GROUP.slice(0, departure?.going ?? 0)],
+    [lead, places, outfit, departure?.going],
   );
 
   return (
@@ -79,6 +85,7 @@ export function HikeStage({ trip, guideIndex, another }: Props) {
         places={places}
         onPlaces={setWanted}
         outfits={outfits}
+        guideIndexes={guideIndexes}
         another={another}
       />
     </section>

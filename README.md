@@ -73,7 +73,6 @@ In `e2e`, run `npm install` and `npx playwright install chromium` once, then `np
 - The heights and route of a 3D map are a JSON file made outside Strapi. `cms/sample-content/terrain` has four examples. A hike without one still works.
 - Walking times and sunlight are close, not exact. The maps are for the demo, so don't use them to find your way on a hike.
 - An address for a hike that doesn't exist shows the "can't find that page" message but answers with status 200, because the page has started streaming. Next.js marks it as not to be indexed.
-- Guide photos can be added in Strapi but aren't shown on the site yet.
 
 ## Credits
 

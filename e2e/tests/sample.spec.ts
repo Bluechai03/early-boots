@@ -21,6 +21,10 @@ test("without Strapi, the website shows the sample hikes on coming dates", async
   const day = Number((await cards.first().innerText()).match(/Saturday (\d+)/)?.[1]);
   expect(nextDates).toContain(day);
 
+  const drawing = page.locator("#guides").getByRole("img", { name: /^A drawing of Joel/ });
+  await drawing.scrollIntoViewIfNeeded();
+  await expect.poll(() => drawing.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+
   await page.goto("/hikes/hidden-oasis-loop");
   await expect(page.getByRole("button", { name: "Book for AED 250" })).toBeVisible();
   const photo = page.getByRole("button", { name: "The rocky sides of Wadi Jib" });

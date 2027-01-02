@@ -92,6 +92,26 @@ test("guides show in the order chosen, with the lead guide first", async ({ page
   }).toPass();
 });
 
+test("guides with a photo show it, and a guide without one shows a hiker", async ({ page }) => {
+  await page.goto("/");
+  const guide = (name: string) => page.locator("#guides").getByRole("listitem").filter({ hasText: name });
+  const joel = guide("Joel Mercado").getByRole("img", { name: /^A drawing of Joel/ });
+  await joel.scrollIntoViewIfNeeded();
+  // It has loaded, at a size for a phone and not the whole 600 pixels.
+  await expect.poll(() => joel.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  expect(await joel.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(/[?&]w=(128|256)&/);
+  await expect(guide("Salma Rahal").getByRole("img", { name: /^A drawing of Salma/ })).toHaveCount(1);
+  await expect(guide("Tariq Noor").locator("img")).toHaveCount(0);
+  await expect(guide("Tariq Noor").locator("svg")).toHaveCount(1);
+
+  // Tariq and Joel lead this one.
+  await page.goto("/hikes/hidden-oasis-loop");
+  const fact = page.getByRole("definition").filter({ hasText: "Tariq Noor and Joel Mercado" });
+  await expect(fact.getByRole("img", { name: /^A drawing of Joel/ })).toBeVisible();
+  await expect(fact.locator("img")).toHaveCount(1);
+  await expect(fact.locator("svg")).toHaveCount(1);
+});
+
 test("one guide is named alone, and a trip without one leaves them out", async ({ page, publishTrip }) => {
   const one = await publishTrip({ title: "One guide check", departures: [{ date: daysFromNow(9) }], guides: ["Salma Rahal"] });
   const none = await publishTrip({ title: "No guide check", departures: [{ date: daysFromNow(9) }] });

@@ -80,6 +80,20 @@ class Strapi {
     expect(response.ok(), await response.text()).toBe(true);
   }
 
+  /** Gives a guide the photo another guide has, or none, and publishes the change. */
+  async publishGuidePhoto(name: string, from: string | null) {
+    let photo: number | null = null;
+    if (from) {
+      const { photo: other } = await this.read(`${GUIDES}/${await this.guideId(from)}`);
+      photo = other.id;
+    }
+    const response = await this.request.post(`${GUIDES}/${await this.guideId(name)}/actions/publish`, {
+      headers: this.headers,
+      data: { photo },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+  }
+
   async findTrip(title: string): Promise<Trip> {
     const response = await this.request.get(TRIPS, { headers: this.headers, params: { _q: title } });
     const { results } = await response.json();
