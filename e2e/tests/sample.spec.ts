@@ -1,5 +1,17 @@
 import { daysFromNow, expect, test } from "./strapi";
 
+test("the Shawka story works by direct link without Strapi", async ({ page }) => {
+  const hike = "/hikes/wadi-shawka-dam-loop";
+  await page.goto(hike + "/story");
+  await expect(page.getByText(/You’re the guide/)).toBeVisible();
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+  await page.getByRole("link", { name: "Back to the hike" }).click();
+  await expect(page).toHaveURL(hike);
+  await expect(page.locator('a[href$="/story"]')).toHaveCount(0);
+  await page.goto("/hikes/hidden-oasis-loop/story");
+  await expect(page.getByRole("heading", { name: /find that page/ })).toBeVisible();
+});
+
 test("without Strapi, the website shows the sample hikes on coming dates", async ({ page }) => {
   await page.goto("/");
   const cards = page.locator("#hikes").getByRole("link");

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "pretest": "npm --prefix ../web test",
     "test": "bash ../scripts/e2e.sh",
     "typecheck": "tsc --noEmit"
   },
