@@ -47,7 +47,7 @@ export function sampleAnswer(path: string, params: Record<string, string>): unkn
           area: null,
           ...trip,
           documentId: trip.slug,
-          guide: guides.find((guide) => guide.slug === trip.guide),
+          guides: trip.guides.map((slug) => guides.find((guide) => guide.slug === slug)!),
           photo: photo(trip.photo, 0),
           photos: trip.photos.map((name, index) => photo(name, index + 1)),
           whatToBring: withIds(trip.whatToBring),

@@ -30,9 +30,9 @@
     },
     "trips": {
       "type": "relation",
-      "relation": "oneToMany",
+      "relation": "manyToMany",
       "target": "api::trip.trip",
-      "mappedBy": "guide"
+      "mappedBy": "guides"
     }
   }
 }

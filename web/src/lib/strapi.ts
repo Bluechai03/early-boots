@@ -52,7 +52,8 @@ type StoredTrip = {
   included: string | null;
   notIncluded: string | null;
   whatToBring: Item[];
-  guide: Guide | null;
+  /** In the order the editor chose, with the lead guide first. */
+  guides: Guide[];
   departures: Omit<Departure, "left">[];
   elevation: ElevationPoint[];
   map: { terrain: unknown } | null;
@@ -132,7 +133,7 @@ async function today() {
 }
 
 const TRIP_PARTS = {
-  "populate[guide]": "true",
+  "populate[guides]": "true",
   "populate[departures]": "true",
   "populate[elevation]": "true",
   "populate[whatToBring]": "true",

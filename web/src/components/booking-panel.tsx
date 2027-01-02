@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { memo, useId, useState } from "react";
-import { clock, dirhams, hoursLong, kilometres, longDate, metres, minutesOf, place, placesLeft, shortDate } from "@/lib/format";
+import { clock, dirhams, hoursLong, kilometres, listed, longDate, metres, minutesOf, place, placesLeft, shortDate } from "@/lib/format";
 import type { Outfit } from "@/lib/outfits";
 import { routeFacts, steepestKilometre } from "@/lib/route";
 import type { Departure, Trip } from "@/lib/strapi";
@@ -32,7 +32,9 @@ export const BookingPanel = memo(function BookingPanel({ trip, departure, onDepa
     facts.push(["Highest point", metres(routeFacts(trip.steps).highest)]);
     facts.push(["Steepest kilometre", `${metres(Math.round(steepestKilometre(trip.steps).metres / 10) * 10)} up`]);
   }
-  if (trip.guide) facts.push(["Guide", trip.guide.name]);
+  if (trip.guides.length > 0) {
+    facts.push([trip.guides.length === 1 ? "Guide" : "Guides", listed(trip.guides.map(({ name }) => name))]);
+  }
 
   return (
     <div className={styles.panel}>
