@@ -1,6 +1,6 @@
 import type { Outfit } from "@/lib/outfits";
 import { type Step, stepAt, type Terrain } from "@/lib/route";
-import { groupOnRoute } from "./group";
+import { groupOnRoute, storyGroup, type Walker } from "./group";
 import { Land } from "./land";
 import { type Camera, type MapColours, type Person, project, Renderer } from "./renderer";
 import type { Sun } from "./sun";
@@ -9,6 +9,7 @@ type MappedHike = { slug: string; terrain: Terrain; steps: Step[] };
 
 /** All the maps next to each other, with one of them picked out, or one hike with its group. */
 export type View =
+  | { kind: "story"; hike: MappedHike; sun: Sun; walkers: [Walker, ...Walker[]]; bottomInset: number }
   | { kind: "all"; hikes: (MappedHike & { sun: Sun })[]; picked: string | null }
   | { kind: "one"; hike: MappedHike; sun: Sun; step: number; close: boolean; outfits: Outfit[] };
 
@@ -142,7 +143,7 @@ class Scene {
   }
 
   private sunOver(slug: string) {
-    if (this.view?.kind === "one") return this.view.sun;
+    if (this.view && this.view.kind !== "all") return this.view.sun;
     return this.view?.hikes.find((hike) => hike.slug === slug)?.sun;
   }
 
@@ -180,7 +181,7 @@ class Scene {
   private turnOf = (slug: string) => this.turns.get(slug) ?? QUARTER;
 
   /** Where every map belongs now. Maps that aren't on this page shrink away. */
-  private places() {
+  private places(storyTurn?: number) {
     const { width, height, wide } = this.size;
     const places = new Map<string, Camera>();
     for (const [slug, camera] of this.cameras) places.set(slug, gone(camera, width / 2, height / 2));
@@ -199,6 +200,23 @@ class Scene {
           dim: faded ? 0.75 : 0,
         });
       });
+    } else if (this.view?.kind === "story") {
+      const { hike, walkers, bottomInset } = this.view;
+      const land = this.land(hike);
+      const camera = { x: 0, y: 0, turn: storyTurn ?? this.turnOf(hike.slug), scale: 1, dim: 0 };
+      // Measure in projected blocks so turning the map also refits the group.
+      const points = storyGroup(hike.steps, walkers).map(({ x, y }) => project(land, camera, x, y));
+      const xs = points.map(([x]) => x);
+      const ys = points.map(([, y]) => y);
+      const left = Math.min(...xs) - 2;
+      const right = Math.max(...xs) + 2;
+      const top = Math.min(...ys) - 4;
+      const bottom = Math.max(...ys) + 2;
+      const available = Math.max(1, height - bottomInset);
+      camera.scale = Math.min(width / (right - left), available / (bottom - top), 22);
+      camera.x = (width - (left + right) * camera.scale) / 2;
+      camera.y = (available - (top + bottom) * camera.scale) / 2;
+      places.set(hike.slug, camera);
     } else if (this.view) {
       const { hike, step, close } = this.view;
       const land = this.land(hike);
@@ -246,6 +264,11 @@ class Scene {
           return [slug, { x: part("x"), y: part("y"), scale: part("scale"), turn: part("turn"), dim: part("dim") }];
         }),
       );
+      if (this.view?.kind === "story") {
+        // A straight line between camera centres can lose the group halfway through a turn.
+        const slug = this.view.hike.slug;
+        this.cameras = this.places(this.cameras.get(slug)?.turn);
+      }
       if (changing) this.colours.mix = eased;
       this.moving = share < 1 ? requestAnimationFrame(frame) : 0;
       this.draw();
@@ -256,8 +279,9 @@ class Scene {
   private draw() {
     const { view, stage, cameras, size } = this;
     if (!view || !stage) return;
-    const group: Person[] =
-      view.kind === "one" ? groupOnRoute(view.hike.steps, view.step, view.outfits, view.close ? 1.1 : 1.9) : [];
+    let group: Person[] = [];
+    if (view.kind === "one") group = groupOnRoute(view.hike.steps, view.step, view.outfits, view.close ? 1.1 : 1.9);
+    if (view.kind === "story") group = storyGroup(view.hike.steps, view.walkers);
     for (const { slug } of this.shown()) {
       // The light changes slowly, so small moves along the route keep the same shadows.
       const sun = this.sunOver(slug)!;
@@ -268,7 +292,12 @@ class Scene {
     this.renderer?.draw({
       cameras,
       ...this.colours,
-      walk: view.kind === "one" ? { slug: view.hike.slug, step: view.step, size: view.close ? 0.65 : 1.05, group } : null,
+      walk: view.kind === "all" ? null : {
+        slug: view.hike.slug,
+        step: view.kind === "story" ? view.walkers[0].step : view.step,
+        size: view.kind === "story" || view.close ? 0.65 : 1.05,
+        group,
+      },
     });
 
     const spot = (x: number, y: number): [number, number] => {
@@ -287,7 +316,7 @@ class Scene {
   }
 
   private hikeAt(x: number, y: number) {
-    if (this.view?.kind === "one") return this.view.hike.slug;
+    if (this.view && this.view.kind !== "all") return this.view.hike.slug;
     const hit = this.shown().find((hike) => {
       const camera = this.cameras.get(hike.slug);
       if (!camera) return false;
@@ -324,6 +353,7 @@ class Scene {
       if (drag.slug) stage.onTapHike?.(drag.slug);
       return;
     }
+    if (view.kind === "story") return;
     // The nearest place on the route, if the tap was close to it.
     const land = this.land(view.hike);
     const camera = this.cameras.get(view.hike.slug)!;
