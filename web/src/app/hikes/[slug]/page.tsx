@@ -51,7 +51,7 @@ async function Hike({ params }: Pick<Props, "params">) {
       <HikeStage
         key={slug}
         trip={trip}
-        guideIndex={guides.findIndex(({ documentId }) => documentId === trip.guide?.documentId)}
+        guideIndex={guides.findIndex(({ documentId }) => documentId === trip.guides[0]?.documentId)}
         another={another}
       />
       {photos.length > 0 && <PhotoGallery photos={photos} />}

@@ -38,11 +38,11 @@ async function seed(strapi) {
   };
 
   const tripIds = {};
-  for (const { guide, weeks, ...trip } of trips) {
+  for (const { guides: leaders, weeks, ...trip } of trips) {
     const doc = await strapi.documents('api::trip.trip').create({
       data: {
         ...trip,
-        guide: guideIds[guide],
+        guides: leaders.map((slug) => guideIds[slug]),
         photo: photo(trip.photo),
         photos: trip.photos.map(photo),
         departures: weeks.map(({ going, ...when }) => ({ date: weekendDate(when, todayInUae()), going })),

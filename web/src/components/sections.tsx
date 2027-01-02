@@ -56,7 +56,7 @@ function One({ section, trips, guides }: Content & { section: Section }) {
                   <div>
                     <h3>{guide.name}</h3>
                     {trips
-                      .filter((trip) => trip.guide?.documentId === guide.documentId)
+                      .filter((trip) => trip.guides.some(({ documentId }) => documentId === guide.documentId))
                       .map(({ slug, title, level }) => (
                         <Link key={slug} href={`/hikes/${slug}`} className="button">
                           {title}, {level.toLowerCase()}

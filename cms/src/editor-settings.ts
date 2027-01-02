@@ -29,7 +29,7 @@ const contentTypes: Partial<Record<UID.ContentType, Settings>> = {
       included: ['Included in the price', 'One thing on each line.'],
       notIncluded: ['Not included', 'One thing on each line.'],
       whatToBring: 'What to bring',
-      guide: 'Guide',
+      guides: ['Guides', 'Put the lead guide first.'],
       departures: ['Dates', 'A date leaves the website by itself on the day of the hike.'],
       map: ['3D map', 'Heights and a route made outside Strapi. Ask a developer to make one for a new hike.'],
       elevation: [

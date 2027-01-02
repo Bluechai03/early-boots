@@ -99,9 +99,9 @@
       "component": "trip.item",
       "repeatable": true
     },
-    "guide": {
+    "guides": {
       "type": "relation",
-      "relation": "manyToOne",
+      "relation": "manyToMany",
       "target": "api::guide.guide",
       "inversedBy": "trips"
     },

@@ -11,7 +11,7 @@ I decide what to build and what to leave out, and I test it. Claude Code writes 
 ## Try it
 
 - Choose the kind of hike you want, or compare the climbs, upcoming dates, prices and places left. Sample dates move forward to the coming weekends in UAE time.
-- Open a hike to meet its guide, see the photos and check what to pack. Change the group size to see the total price.
+- Open a hike to see its dates, guides, photos and packing list. Hidden Oasis has two guides, with the lead guide listed first. Change the group size to see the total price.
 - Rotate or zoom the map. Play the walk or jump to the highest point. Switch between natural colours, height and steepness.
 - Return in the same browser to see your saved hiker, packing list, map colours and choice of hike type.
 
@@ -32,9 +32,10 @@ Open [localhost:3000](http://localhost:3000) or the address printed by Next.js. 
 
 ## Check the website
 
-Stop the development server with Ctrl+C. From `web`, run the lint and type checks, then build and start the production site.
+Stop the development server with Ctrl+C. From `web`, run the unit tests, lint and type checks, then build and start the production site.
 
 ```sh
+npm test
 npm run lint
 npx next typegen
 npx tsc --noEmit
@@ -64,7 +65,7 @@ In Bash or zsh, use this command.
 CLIENT_URL=http://localhost:3000 npx playwright test --project="sample content"
 ```
 
-These checks cover upcoming hikes, a hike photo, credits and disabled preview and refresh endpoints. The full `npm test` suite also starts Strapi for older editor tests and needs extra dependencies.
+These checks cover upcoming hikes, a hike photo, credits and disabled preview and refresh endpoints. On every pull request, `npm test` in `e2e` runs the web unit tests first, then starts the full browser suite. That suite also needs Strapi and its dependencies for the editor tests.
 
 ## How it works
 
