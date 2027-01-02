@@ -23,6 +23,7 @@ type Section = { __component: string; [field: string]: unknown };
 type Departure = { date: string; going?: number };
 
 const HOMEPAGE = `${process.env.STRAPI_URL}/content-manager/single-types/api::homepage.homepage`;
+const GUIDES = `${process.env.STRAPI_URL}/content-manager/collection-types/api::guide.guide`;
 const TRIPS = `${process.env.STRAPI_URL}/content-manager/collection-types/api::trip.trip`;
 
 /** Changes content the way the Strapi editor does, without clicking through it. */
@@ -32,7 +33,8 @@ class Strapi {
     private headers: { Authorization: string },
   ) {}
 
-  async publishTrip(trip: { title: string; departures: Departure[] }): Promise<Trip> {
+  async publishTrip(trip: { title: string; departures: Departure[]; guides?: string[] }): Promise<Trip> {
+    const guides = await Promise.all((trip.guides ?? []).map((name) => this.guideId(name)));
     const slug = `${trip.title.toLowerCase().replaceAll(" ", "-")}-${Date.now()}`;
     const response = await this.request.post(`${TRIPS}/actions/publish`, {
       headers: this.headers,
@@ -54,11 +56,28 @@ class Strapi {
           { km: 4, metres: 100 },
         ],
         title: trip.title,
+        guides: { set: guides },
         departures: trip.departures.map(({ date, going = 0 }) => ({ date, going })),
       },
     });
     expect(response.ok(), await response.text()).toBe(true);
     return (await response.json()).data;
+  }
+
+  private async guideId(name: string): Promise<string> {
+    const response = await this.request.get(GUIDES, { headers: this.headers, params: { _q: name } });
+    const { results } = await response.json();
+    expect(results).toHaveLength(1);
+    return results[0].documentId;
+  }
+
+  /** Publishes a guide again, as an editor would after a change to them. */
+  async republishGuide(name: string) {
+    const response = await this.request.post(`${GUIDES}/${await this.guideId(name)}/actions/publish`, {
+      headers: this.headers,
+      data: {},
+    });
+    expect(response.ok(), await response.text()).toBe(true);
   }
 
   async findTrip(title: string): Promise<Trip> {

@@ -131,3 +131,49 @@ test("a new question goes from Strapi to the homepage", async ({ page, context, 
   }).toPass();
   await expect(visitor.getByText("The rocks are hot.")).toBeVisible();
 });
+
+test("an editor adds, reorders and removes the guides of a hike", async ({ page, publishTrip }) => {
+  const trip = await publishTrip({ title: "Editor guides check", departures: [{ date: daysFromNow(9) }] });
+  await page.addLocatorHandler(page.getByRole("button", { name: "Skip" }), (skip) => skip.click());
+  await page.goto(`${process.env.STRAPI_URL}/admin/content-manager/collection-types/api::trip.trip/${trip.documentId}`);
+  await expect(page.getByText("Put the lead guide first.")).toBeVisible();
+  const box = page.getByRole("combobox", { name: /^Guides/ });
+  for (const name of ["Joel Mercado", "Tariq Noor"]) {
+    await box.click();
+    await page.getByRole("option", { name }).click();
+  }
+
+  const chosen = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Remove" }) });
+  await expect(chosen).toContainText(["Joel Mercado", "Tariq Noor"]);
+  // Moves the second guide to the top with the keyboard. Strapi says each step aloud.
+  await chosen.nth(1).getByRole("button", { name: "Drag" }).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Space");
+  await expect(chosen).toContainText(["Tariq Noor", "Joel Mercado"]);
+
+  const guides = async () => {
+    await page.getByRole("button", { name: "Publish" }).click();
+    await expect(page.getByText("Published document").last()).toBeVisible();
+    const site = await page.context().newPage();
+    await expect(async () => {
+      await site.goto(`${process.env.CLIENT_URL}/hikes/${trip.slug}`);
+      await expect(site.getByRole("heading", { name: trip.title })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    return site;
+  };
+  let site = await guides();
+  await expect(async () => {
+    await site.reload();
+    await expect(site.getByRole("definition").filter({ hasText: "Tariq Noor and Joel Mercado" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await site.close();
+
+  await chosen.filter({ hasText: "Tariq Noor" }).getByRole("button", { name: "Remove" }).click();
+  await expect(chosen).toContainText(["Joel Mercado"]);
+  site = await guides();
+  await expect(async () => {
+    await site.reload();
+    await expect(site.getByRole("definition").filter({ hasText: /^Joel Mercado$/ })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+});

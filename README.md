@@ -14,7 +14,7 @@ I decide what to build and what to leave out, and I test it. Claude Code writes 
 
 ## What it shows
 
-- **Content that links together.** Each trip has a guide and a list of dates, so every detail is edited in one place.
+- **Content that links together.** Each trip has its guides, in order, and a list of dates, so every detail is edited in one place.
 - **Dates that look after themselves.** A hike leaves the website on the day it happens. Nobody has to delete it.
 - **Hikes as 3D maps.** Each hike is a small block map made from real heights. Visitors turn it, zoom in and move a group along the route, with the time, the height and the sunlight for that place. It uses WebGL without a library, and draws only when something changes. Without 3D, the height chart and the words still work.
 - **Routes drawn from content.** A hike without a 3D map gets its height chart from the heights an editor types in.

@@ -23,28 +23,28 @@ const usual = {
 // weeks: how many weekends from now each date falls. A negative number is in the past.
 const hikes = [
   {
-    title: 'Wadi Shawka Dam loop', slug: 'wadi-shawka-dam-loop', level: 'Easy', emirate: 'Ras Al Khaimah', guide: 'salma-rahal', hours: 3.5, priceAed: 200,
+    title: 'Wadi Shawka Dam loop', slug: 'wadi-shawka-dam-loop', level: 'Easy', emirate: 'Ras Al Khaimah', guides: ['salma-rahal'], hours: 3.5, priceAed: 200,
     summary: 'A loop from the dam. You walk along the wadi, climb to the ridge and come back along the top.',
     meetingPoint: 'Shawka Dam car park',
     photo: 'dam', photos: ['pools', 'path', 'sunrise', 'peak'],
     weeks: [{ in: -1, day: 'Saturday', going: 9 }, { in: 0, day: 'Saturday', going: 5 }, { in: 2, day: 'Saturday', going: 2 }],
   },
   {
-    title: 'Al Rabi hill', slug: 'al-rabi-hill', level: 'Easy', emirate: 'Sharjah', area: 'Khor Fakkan', guide: 'salma-rahal', hours: 2.5, priceAed: 150,
+    title: 'Al Rabi hill', slug: 'al-rabi-hill', level: 'Easy', emirate: 'Sharjah', area: 'Khor Fakkan', guides: ['salma-rahal'], hours: 2.5, priceAed: 150,
     summary: 'A short hike up a hill beside Khor Fakkan. You can see the town and the sea from the top.',
     meetingPoint: 'Al Rabi trail car park, Khor Fakkan',
     photo: 'khor', photos: ['rafisah'],
     weeks: [{ in: 0, day: 'Sunday', going: 11 }],
   },
   {
-    title: 'Hidden Oasis loop', slug: 'hidden-oasis-loop', level: 'Hard', emirate: 'Ras Al Khaimah', guide: 'tariq-noor', hours: 6, priceAed: 250,
+    title: 'Hidden Oasis loop', slug: 'hidden-oasis-loop', level: 'Hard', emirate: 'Ras Al Khaimah', guides: ['tariq-noor', 'joel-mercado'], hours: 6, priceAed: 250,
     summary: 'Our longest and highest hike. It goes past the palms in Wadi Jib and up to a high ridge.',
     meetingPoint: 'The start of the track in Wadi Jib',
     photo: 'palms', photos: ['gorge', 'terraces'],
     weeks: [{ in: 1, day: 'Saturday', going: 7 }],
   },
   {
-    title: 'Hatta ridge loop', slug: 'hatta-ridge-loop', level: 'Moderate', emirate: 'Dubai', area: 'Hatta', guide: 'joel-mercado', hours: 2.5, priceAed: 150,
+    title: 'Hatta ridge loop', slug: 'hatta-ridge-loop', level: 'Moderate', emirate: 'Dubai', area: 'Hatta', guides: ['joel-mercado'], hours: 2.5, priceAed: 150,
     summary: 'A short hike with a steep climb. It starts near the town and goes up to the ridge.',
     meetingPoint: 'Hatta Wadi Hub',
     photo: 'hatta', photos: ['valley'],

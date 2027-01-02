@@ -33,3 +33,7 @@ export const placesLeft = (left: number) => `${left} ${left === 1 ? "place" : "p
 export const nextDate = ({ departures }: Trip) => departures.find(({ left }) => left > 0) ?? departures.at(0);
 
 export const place = ({ area, emirate }: Trip) => (area ? `${area}, ${emirate}` : emirate);
+
+const list = new Intl.ListFormat("en-GB");
+/** "Joel", "Joel and Salma", or "Joel, Salma and Tariq". */
+export const listed = (names: string[]) => list.format(names);

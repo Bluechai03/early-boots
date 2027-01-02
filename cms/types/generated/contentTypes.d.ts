@@ -506,7 +506,7 @@ export interface ApiGuideGuide extends Struct.CollectionTypeSchema {
     photo: Schema.Attribute.Media<'images'>;
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
-    trips: Schema.Attribute.Relation<'oneToMany', 'api::trip.trip'>;
+    trips: Schema.Attribute.Relation<'manyToMany', 'api::trip.trip'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -602,7 +602,7 @@ export interface ApiTripTrip extends Struct.CollectionTypeSchema {
         number
       > &
       Schema.Attribute.DefaultTo<11>;
-    guide: Schema.Attribute.Relation<'manyToOne', 'api::guide.guide'>;
+    guides: Schema.Attribute.Relation<'manyToMany', 'api::guide.guide'>;
     hours: Schema.Attribute.Decimal &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMax<

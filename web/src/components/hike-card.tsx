@@ -17,8 +17,14 @@ export function HikeCards({ trips }: { trips: Trip[] }) {
   );
 }
 
+/** "Salma Rahal", or "Salma Rahal and 1 other". */
+function leadAndOthers([lead, ...rest]: Trip["guides"]) {
+  if (rest.length === 0) return lead.name;
+  return `${lead.name} and ${rest.length === 1 ? "1 other" : `${rest.length} others`}`;
+}
+
 function HikeCard({ trip }: { trip: Trip }) {
-  const { slug, title, level, hours, photo, steps, priceAed, departures } = trip;
+  const { slug, title, level, hours, photo, steps, priceAed, departures, guides } = trip;
   const next = nextDate(trip)!;
   const others = departures.length - 1;
   const facts = [level, steps && kilometres(routeFacts(steps).km), hoursLong(hours)].filter(Boolean);
@@ -31,6 +37,7 @@ function HikeCard({ trip }: { trip: Trip }) {
         <p>{longDate(next.date)}</p>
         <h3>{title}</h3>
         <p>{facts.join(", ")}</p>
+        {guides.length > 0 && <p>{leadAndOthers(guides)}</p>}
         {others > 0 && <p>{others === 1 ? "1 more date" : `${others} more dates`}</p>}
         <p className={styles.last}>
           {next.left > 0 ? <span>{placesLeft(next.left)}</span> : <span className="full">Full</span>}

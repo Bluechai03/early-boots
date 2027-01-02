@@ -60,6 +60,59 @@ test("a laptop shows the date, price and level of a hike without scrolling", asy
   await expect(page.getByRole("button", { name: "Book for AED 200" })).toBeInViewport({ ratio: 1 });
 });
 
+test("guides show in the order chosen, with the lead guide first", async ({ page, publishTrip, strapi }) => {
+  // Not in the order of their names, which is how the homepage lists guides.
+  const trip = await publishTrip({
+    title: "Guides check",
+    departures: [{ date: daysFromNow(9) }],
+    guides: ["Tariq Noor", "Joel Mercado"],
+  });
+  const facts = page.getByRole("definition");
+  await page.goto(`/hikes/${trip.slug}`);
+  await expect(facts.filter({ hasText: "Tariq Noor and Joel Mercado" })).toBeVisible();
+  await expect(page.getByRole("term").filter({ hasText: /^Guides$/ })).toBeVisible();
+
+  const card = page.locator("#hikes").getByRole("link", { name: trip.title });
+  await expect(async () => {
+    await page.goto("/");
+    await expect(card).toContainText("Tariq Noor and 1 other", { timeout: 1000 });
+  }).toPass();
+  // Both of them list the hike.
+  for (const name of ["Joel Mercado", "Tariq Noor"]) {
+    const guide = page.locator("#guides").getByRole("listitem").filter({ hasText: name });
+    await expect(guide.getByRole("link", { name: /^Guides check/ })).toBeVisible();
+  }
+
+  // Publishing a guide again must not change the order on their hikes.
+  await strapi.republishGuide("Joel Mercado");
+  await strapi.republishGuide("Tariq Noor");
+  await expect(async () => {
+    await page.goto(`/hikes/${trip.slug}`);
+    await expect(facts.filter({ hasText: "Tariq Noor and Joel Mercado" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+});
+
+test("one guide is named alone, and a trip without one leaves them out", async ({ page, publishTrip }) => {
+  const one = await publishTrip({ title: "One guide check", departures: [{ date: daysFromNow(9) }], guides: ["Salma Rahal"] });
+  const none = await publishTrip({ title: "No guide check", departures: [{ date: daysFromNow(9) }] });
+  await page.goto(`/hikes/${one.slug}`);
+  await expect(page.getByRole("term").filter({ hasText: /^Guide$/ })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: /^Salma Rahal$/ })).toBeVisible();
+
+  await page.goto(`/hikes/${none.slug}`);
+  await expect(page.getByRole("heading", { name: none.title })).toBeVisible();
+  await expect(page.getByRole("term").filter({ hasText: /^Guides?$/ })).toHaveCount(0);
+
+  const cards = page.locator("#hikes");
+  await expect(async () => {
+    await page.goto("/");
+    await expect(cards.getByRole("link", { name: none.title })).toBeVisible({ timeout: 1000 });
+    await expect(cards.getByRole("link", { name: one.title })).toContainText("Salma Rahal", { timeout: 1000 });
+  }).toPass();
+  await expect(cards.getByRole("link", { name: one.title })).not.toContainText(" other");
+  await expect(cards.getByRole("link", { name: none.title })).not.toContainText(/Joel|Salma|Tariq/);
+});
+
 test("a kind of hike suggests one, and the website remembers it", async ({ page }) => {
   await page.goto("/");
   const kinds = page.getByRole("group", { name: "What kind of hike do you want?" });
